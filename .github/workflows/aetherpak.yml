@@ -1,96 +1,74 @@
-name: Publish AetherPak catalogue
-
+name: Build and publish Flatpak catalogue
 on:
   push:
     branches: [main]
-    paths:
-      - aetherpak-bundles.json
-      - .github/workflows/aetherpak.yml
+    paths: ['manifests/**', 'scripts/build-pilot.sh', '.github/workflows/aetherpak.yml']
+  pull_request:
+    branches: [main]
+    paths: ['manifests/**', 'scripts/build-pilot.sh', '.github/workflows/aetherpak.yml']
   workflow_dispatch:
-
 permissions:
   contents: read
-
 concurrency:
-  group: aetherpak-catalogue
+  group: aetherpak-${{ github.ref }}
   cancel-in-progress: false
-
 jobs:
-  publish:
-    # Never run on private repositories or publish without explicit opt-in.
-    if: ${{ !github.event.repository.private && github.ref_name == github.event.repository.default_branch && vars.AETHERPAK_ENABLED == 'true' }}
+  build:
+    if: ${{ !github.event.repository.private }}
     runs-on: ubuntu-latest
-    timeout-minutes: 60
-    permissions:
-      contents: read
-      packages: write
-    outputs:
-      present: ${{ steps.bundles.outputs.present }}
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@v7
         with:
           persist-credentials: false
-      - name: Validate and download selected release bundles
-        id: bundles
-        env:
-          GH_TOKEN: ${{ github.token }}
-        shell: bash
-        run: |
-          set -euo pipefail
-          jq -e 'type == "array" and all(.[]; type == "object" and
-            (.tag | type == "string" and test("^[A-Za-z0-9][A-Za-z0-9._/-]*$")) and
-            (.asset | type == "string" and test("^[A-Za-z0-9][A-Za-z0-9._-]*[.]flatpak$")) and
-            (.sha256 | type == "string" and test("^[0-9a-f]{64}$"))) and
-            (length == ([.[] | [.tag, .asset]] | unique | length))' aetherpak-bundles.json >/dev/null
-          count="$(jq length aetherpak-bundles.json)"
-          if [[ "$count" == 0 ]]; then
-            echo "No release bundles configured; nothing to publish." >> "$GITHUB_STEP_SUMMARY"
-            echo "present=false" >> "$GITHUB_OUTPUT"
-            exit 0
-          fi
-          for ((i=0; i<count; i++)); do
-            tag="$(jq -r --argjson i "$i" '.[$i].tag' aetherpak-bundles.json)"
-            asset="$(jq -r --argjson i "$i" '.[$i].asset' aetherpak-bundles.json)"
-            hash="$(jq -r --argjson i "$i" '.[$i].sha256' aetherpak-bundles.json)"
-            gh release view "$tag" --repo "$GITHUB_REPOSITORY" --json isDraft,isPrerelease |
-              jq -e '(.isDraft or .isPrerelease) | not' >/dev/null
-            dest="downloaded-bundles/$i"
-            mkdir -p "$dest"
-            gh release download "$tag" --repo "$GITHUB_REPOSITORY" --pattern "$asset" --dir "$dest"
-            printf '%s  %s\n' "$hash" "$dest/$asset" | sha256sum --check -
-          done
-          echo "present=true" >> "$GITHUB_OUTPUT"
-      - name: Publish verified bundles to GHCR
-        if: steps.bundles.outputs.present == 'true'
-        uses: aetherpak/actions/publish-oci@v3.14.2
+      - run: |
+          sudo apt-get update
+          sudo apt-get install -y flatpak flatpak-builder dbus-daemon
+      - run: dbus-run-session -- bash scripts/build-pilot.sh manifests/io.github.arran4.PullPackager.json bundles-out
+      - uses: actions/upload-artifact@v4
         with:
-          bundle-path: downloaded-bundles/*/*.flatpak
+          name: verified-bundle
+          path: bundles-out/pull-packager.flatpak
+          if-no-files-found: error
+  publish:
+    needs: build
+    if: ${{ !github.event.repository.private && github.ref_name == github.event.repository.default_branch && vars.AETHERPAK_ENABLED == 'true' }}
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write
+    environment: flatpak-publish
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: verified-bundle
+          path: bundles-out
+      - uses: aetherpak/actions/publish-oci@v3.14.2
+        with:
+          bundle-path: bundles-out/pull-packager.flatpak
+          app-id: io.github.arran4.PullPackager
+          branch: master
           signing: gpg
           gpg-private-key: ${{ secrets.AETHERPAK_GPG_PRIVATE_KEY }}
           gpg-private-key-passphrase: ${{ secrets.AETHERPAK_GPG_PRIVATE_KEY_PASSPHRASE }}
-      - name: Generate AetherPak catalogue
-        if: steps.bundles.outputs.present == 'true'
-        uses: aetherpak/actions/publish-site@v3.14.2
+      - uses: aetherpak/actions/publish-site@v3.14.2
         with:
           pages-url: https://arran4.github.io/flatpak-repo/
           remote-name: arran4-flatpak
           repo-title: Arran's Flatpak applications
-          repo-homepage: https://arran4.github.io/flatpak-repo/
           signing: gpg
           gpg-private-key: ${{ secrets.AETHERPAK_GPG_PRIVATE_KEY }}
           gpg-private-key-passphrase: ${{ secrets.AETHERPAK_GPG_PRIVATE_KEY_PASSPHRASE }}
           upload-pages-artifact: ${{ vars.AETHERPAK_PAGES_ENABLED == 'true' }}
-      - name: Upload catalogue preview
-        if: steps.bundles.outputs.present == 'true' && vars.AETHERPAK_PAGES_ENABLED != 'true'
-        uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v4
+        if: vars.AETHERPAK_PAGES_ENABLED != 'true'
         with:
           name: aetherpak-site
           path: _site/
           if-no-files-found: error
-
   deploy:
     needs: publish
-    if: needs.publish.outputs.present == 'true' && vars.AETHERPAK_PAGES_ENABLED == 'true'
+    if: vars.AETHERPAK_PAGES_ENABLED == 'true'
     runs-on: ubuntu-latest
     permissions:
       pages: write
