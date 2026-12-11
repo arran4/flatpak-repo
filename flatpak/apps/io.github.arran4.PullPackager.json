@@ -1,0 +1,12 @@
+{
+  "repository": "arran4/pull-packager",
+  "app": {
+    "id": "io.github.arran4.PullPackager",
+    "branch": "master",
+    "manifest": "manifests/io.github.arran4.PullPackager.json",
+    "runtime": "org.freedesktop.Platform//25.08",
+    "arches": [
+      "x86_64"
+    ]
+  }
+}
