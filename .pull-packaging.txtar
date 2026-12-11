@@ -2,3 +2,6 @@ Trusted upstream repositories. One owner/name per line.
 Documentation: https://arran4.github.io/pull-packager/
 -- sources.txt --
 arran4/pull-packager
+arran4/lemmy_notify
+arran4/mlocate_explorer
+arran4/send_to_linkwarden
