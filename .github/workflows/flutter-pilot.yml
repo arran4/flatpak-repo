@@ -1,0 +1,93 @@
+name: Prepare Datastore GUI Flatpak
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/flutter-pilot.yml', 'scripts/prepare-flutter-pilot.py']
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: flutter-pilot
+  cancel-in-progress: false
+jobs:
+  prepare-and-test:
+    if: ${{ !github.event.repository.private && github.ref_name == github.event.repository.default_branch }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - name: Discover and pin the desktop release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python3 scripts/prepare-flutter-pilot.py candidate
+      - name: Install native testing tools
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y flatpak flatpak-builder dbus-daemon xvfb xdotool xauth
+      - name: Build and install native Flatpak
+        run: |
+          set -euo pipefail
+          id=com.arran4.flutter.googledatastoreui.flutter_google_datastore
+          flatpak remote-add --user --if-not-exists flathub https://flathub.org/repo/flathub.flatpakrepo
+          flatpak-builder --user --install-deps-from=flathub --force-clean --repo=pilot-repo pilot-build "candidate/manifests/$id.json"
+          flatpak build-bundle pilot-repo pilot.flatpak "$id" master
+          flatpak install --user --noninteractive ./pilot.flatpak
+          flatpak info --user "$id"
+      - name: Verify GUI opens in an isolated desktop session
+        shell: bash
+        run: |
+          set -euo pipefail
+          xvfb-run -a dbus-run-session -- bash -c '
+            set -euo pipefail
+            id=com.arran4.flutter.googledatastoreui.flutter_google_datastore
+            flatpak run --nosocket=wayland --socket=x11 --env=LIBGL_ALWAYS_SOFTWARE=1 "$id" >gui.log 2>&1 &
+            pid=$!
+            trap "flatpak kill $id || true; cat gui.log; kill $pid 2>/dev/null || true" EXIT
+            for i in $(seq 1 40); do
+              kill -0 "$pid"
+              if xdotool search --onlyvisible --name flutter_google_datastore; then
+                sleep 3
+                kill -0 "$pid"
+                exit 0
+              fi
+              sleep 1
+            done
+            echo "No application window appeared"
+            exit 1
+          '
+      - uses: actions/upload-artifact@v4
+        with:
+          name: verified-datastore-manifest
+          path: candidate/
+          if-no-files-found: error
+  add-to-catalogue:
+    needs: prepare-and-test
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      actions: write
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: main
+      - uses: actions/download-artifact@v4
+        with:
+          name: verified-datastore-manifest
+          path: candidate
+      - name: Commit only the tested manifest and catalogue
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA" || { echo 'Main changed; dispatch again to avoid overwriting changes'; exit 1; }
+          id=com.arran4.flutter.googledatastoreui.flutter_google_datastore
+          cp "candidate/manifests/$id.json" "manifests/$id.json"
+          cp candidate/aetherpak.yaml aetherpak.yaml
+          git add "manifests/$id.json" aetherpak.yaml
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git commit -m 'Add verified Flutter Google Datastore Flatpak'
+          git push origin HEAD:main
+          gh workflow run aetherpak.yml --ref main
