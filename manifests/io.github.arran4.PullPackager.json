@@ -37,7 +37,7 @@
         {
           "type": "inline",
           "dest-filename": "io.github.arran4.PullPackager.metainfo.xml",
-          "contents": "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<component type=\"console-application\">\n  <id>io.github.arran4.PullPackager</id>\n  <name>Pull Packager</name>\n  <summary>Distribute release package definitions to package repositories</summary>\n  <metadata_license>CC0-1.0</metadata_license>\n  <project_license>AGPL-3.0-only</project_license>\n  <description><p>Generate package definitions from existing release assets and retrieve them into independent distribution repositories.</p></description>\n  <url type=\"homepage\">https://arran4.github.io/pull-packager/</url>\n  <provides><binary>pull-packager</binary></provides>\n  <releases><release version=\"0.0.9\"/></releases>\n  <content_rating type=\"oars-1.1\"/>\n</component>\n"
+          "contents": "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<component type=\"console-application\">\n  <id>io.github.arran4.PullPackager</id>\n  <name>Pull Packager</name>\n  <summary>Distribute release package definitions to package repositories</summary>\n  <metadata_license>CC0-1.0</metadata_license>\n  <project_license>AGPL-3.0-only</project_license>\n  <description><p>Generate package definitions from existing release assets and retrieve them into independent distribution repositories.</p></description>\n  <url type=\"homepage\">https://arran4.github.io/pull-packager/</url>\n  <provides><binary>pull-packager</binary></provides>\n  <releases><release version=\"0.0.9\" date=\"2026-12-11\"/></releases>\n  <content_rating type=\"oars-1.1\"/>\n</component>\n"
         }
       ]
     },
