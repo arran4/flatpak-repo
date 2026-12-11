@@ -8,6 +8,7 @@ import subprocess
 import tempfile
 import urllib.request
 import xml.etree.ElementTree as ET
+from pathlib import Path
 
 BASE = "https://arran4.github.io/flatpak-repo"
 FINGERPRINT = "8DEAA620CE2A35D7A60A97FCA9FACDE4DA975CD0"
@@ -32,16 +33,21 @@ def main():
         assert FINGERPRINT in keys, "Wrong descriptor key"
         index = json.loads(get("index/static"))
         errors = []
+        expected = {f"app/{a['id']}/x86_64/{a['branch']}": a for a in json.loads(Path("aetherpak.yaml").read_text())["apps"] if "x86_64" in a["arches"]}
+        seen = set()
         for package in index["Results"]:
             for image in package["Images"]:
                 ref = image["Labels"].get("org.flatpak.ref", "")
                 if not ref.startswith("app/"):
                     continue
+                seen.add(ref)
                 digest = image["Digest"]
                 print("Ref:", ref, "Digest:", digest, "Labels:", sorted(image["Labels"]), flush=True)
                 try:
                     sig = get("sigs/" + package["Name"] + "@" + digest.replace(":", "=", 1) + "/signature-1")
-                    payload = json.loads(gpg(home, "--decrypt", input=sig, capture_output=True).stdout)
+                    verified = gpg(home, "--status-fd", "2", "--decrypt", input=sig, capture_output=True)
+                    assert any(line.startswith("[GNUPG:] VALIDSIG " + FINGERPRINT + " ") for line in verified.stderr.decode().splitlines()), "Missing valid signature from pinned key"
+                    payload = json.loads(verified.stdout)
                     print("Verified signature payload:", json.dumps(payload), flush=True)
                     critical = payload["critical"]
                     assert critical["type"] == "atomic container signature"
@@ -60,9 +66,15 @@ def main():
                     versions = [e.attrib["version"] for e in ET.fromstring(xml).iter("release") if e.attrib.get("version")]
                     assert versions, "No release versions in OCI label"
                     print("Release versions:", versions, flush=True)
+                    if ref in expected and expected[ref].get("manifest"):
+                        manifest = json.loads(Path(expected[ref]["manifest"]).read_text())
+                        declared = [rel.attrib["version"] for module in manifest.get("modules", []) for source in module.get("sources", []) if source.get("type") == "inline" and source.get("dest-filename", "").endswith(".metainfo.xml") for rel in ET.fromstring(source["contents"]).iter("release") if rel.attrib.get("version")]
+                        if declared:
+                            assert versions[0] == declared[0], f"Expected version {declared[0]}, got {versions[0]}"
                 except (Exception, AssertionError) as exc:
                     print("Metadata failure:", repr(exc), flush=True)
                     errors.append(ref + " version")
+        errors.extend("Missing ref: " + ref for ref in sorted(expected.keys() - seen))
         if errors:
             raise SystemExit("Failed: " + ", ".join(errors))
 
