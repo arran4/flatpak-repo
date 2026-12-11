@@ -111,7 +111,7 @@ For the exact client installation commands, signature configuration checks and t
 
 ## 6. Add applications
 
-Keep application IDs, runtime, architecture and sandbox permissions explicit in aetherpak.yaml and manifests/. Prefer existing Linux binary releases or prebuilt Flatpak bundles. Do not automatically package every CLI or Flutter library. Pull Packager producers must opt into Flatpak. After a compatible Pull Packager release is available, configure the trusted sources in .pull-packaging.txtar, set PULL_PACKAGER_VERSION to the tested release, set PULL_PACKAGER_ENABLED=true, and allow GitHub Actions to create PRs. Review the resulting metadata PR before merging.
+Keep application IDs, runtime, architecture and sandbox permissions explicit in aetherpak.yaml and manifests/. Prefer existing Linux binary releases or prebuilt Flatpak bundles. Do not automatically package every CLI or Flutter library. Pull Packager producers must opt into Flatpak. After a compatible Pull Packager release is available, configure the trusted sources in .pull-packaging.txtar, allow GitHub Actions to create PRs. Retrieval runs daily using the latest published stable Pull Packager release, without enable or version variables. To suspend retrieval, disable the workflow or remove its schedule. Review the resulting metadata PR before merging.
 
 ### GUI pilot
 
