@@ -74,6 +74,6 @@ The application manifests in `manifests/` pin release archives and SHA-256 check
 
 For public publication, follow the [Getting started guide](docs/getting-started.md) for creating a dedicated signing key, Bitwarden backup, nonempty GitHub Actions secrets, GHCR and Pages deployment, and verification.
 
-For automated updates, wait for a released Pull Packager version supporting AetherPak metadata. Set `PULL_PACKAGER_VERSION` to that exact release and `PULL_PACKAGER_ENABLED=true`; allow Actions to create pull requests in repository settings. The daily pull opens a PR for review, and the AetherPak workflow validates the proposed configuration before publishing a merged change. Only opted-in applications from the trusted source list are considered.
+For automated updates, allow Actions to create pull requests in repository settings. The receiver downloads the latest stable Pull Packager release without enable or version variables. The daily pull opens a PR for review, and the AetherPak workflow validates the proposed configuration before publishing a merged change. Only opted-in applications from the trusted source list are considered.
 
-Publication is gated by `AETHERPAK_ENABLED` and the default branch. Pull request validation uses AetherPak dry-run mode without registry or Pages writes. The reusable workflow builds again after smoke verification; it does not promote the smoke test's exact bundle. Use [AetherPak documentation](https://aetherpak.org/actions/) for registry and catalogue management. Report application bugs in the corresponding upstream project.
+Publishing runs automatically on catalogue changes; disable or edit the workflow to suspend publication.
