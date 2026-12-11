@@ -35,13 +35,13 @@ Use `flatpak update` for packages installed from a configured remote. Remove wit
 
 ## Build and maintain the catalogue
 
-The application manifests in `manifests/` pin release archives and SHA-256 checksums. Build and verify with the supplied workflow or script. AetherPak publishes verified OCI images to GHCR and the small catalogue, installation descriptors and signatures to GitHub Pages. Application binaries are not committed to Git or hosted on Pages.
+The application manifests in `manifests/` pin release archives and SHA-256 checksums. The native `aetherpak.yaml` catalogue selects applications and architectures. The workflow runs the Pull Packager installation smoke test and delegates build planning, bundle import, OCI publication and Pages deployment to AetherPak. AetherPak publishes OCI images to GHCR and the small catalogue, installation descriptors and signatures to GitHub Pages. Application binaries are not committed to Git or hosted on Pages.
 
 For public publication:
 
 1. Make the repository public and select GitHub Actions as the Pages source.
-2. Create a dedicated OpenPGP signing key; configure `AETHERPAK_GPG_PRIVATE_KEY` and (if applicable) `AETHERPAK_GPG_PRIVATE_KEY_PASSPHRASE` as secrets in the protected `flatpak-publish` environment.
+2. Create a dedicated OpenPGP signing key; configure `AETHERPAK_GPG_PRIVATE_KEY` and (if applicable) `AETHERPAK_GPG_PRIVATE_KEY_PASSPHRASE` as repository Actions secrets (the called reusable workflow accepts named secrets). Restrict the `github-pages` deployment environment to the default branch.
 3. Set `AETHERPAK_ENABLED=true` to allow publishing verified bundles to GHCR. Make the resulting GHCR package public in its package settings. Verify anonymous access.
 4. Set `AETHERPAK_PAGES_ENABLED=true` and dispatch the workflow to deploy the signed catalogue. Verify installation and updates using a client that supports OCI signatures.
 
-Both publishing options default to disabled. The build job has read-only permissions; the separate publication job does not execute application code. Use [AetherPak documentation](https://aetherpak.org/actions/) for registry and catalogue management. Report application bugs in the corresponding upstream project.
+Publication is gated by the repository variables and the default branch. Pull request validation uses AetherPak dry-run mode without registry or Pages writes. The reusable workflow builds again after smoke verification; it does not promote the smoke test's exact bundle. Use [AetherPak documentation](https://aetherpak.org/actions/) for registry and catalogue management. Report application bugs in the corresponding upstream project.
