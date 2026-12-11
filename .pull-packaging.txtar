@@ -1,4 +1,4 @@
 Trusted upstream repositories. One owner/name per line.
 Documentation: https://arran4.github.io/pull-packager/
 -- sources.txt --
-# owner/application
+arran4/pull-packager
