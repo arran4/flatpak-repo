@@ -1,31 +1,47 @@
 # Arran's Flatpak applications
 
-Flatpak distribution for desktop applications developed by Arran Ubels. Intended for general use on Linux and personal development environments.
+Flatpak packages for Linux applications developed by Arran Ubels. Find more applications at [arran4.github.io](https://arran4.github.io/).
 
-## Availability
+## Install
 
-A public, signed Flatpak remote is not yet available. No application bundles have been published through this repository. Check the individual [application repositories](https://arran4.github.io/) for alternative installation methods.
+Install [Flatpak](https://flatpak.org/setup/) for your distribution. When the signed catalogue is available, visit [the catalogue](https://arran4.github.io/flatpak-repo/) to obtain the repository descriptor and application installation links. Add the remote using the generated .flatpakrepo file; do not disable signature verification.
 
-## Install a standalone bundle
-
-Install [Flatpak](https://flatpak.org/setup/) for your distribution. When an upstream application provides a .flatpak bundle, download it from its release page, verify its authenticity and checksum, then install:
+For a verified standalone bundle, use:
 
 ```sh
 flatpak install --user ./application.flatpak
+flatpak list --app
 ```
 
-Required runtimes may need to be available from a trusted configured remote. Find installed application IDs with `flatpak list --app` and launch with `flatpak run <application-id>`.
+### Pull Packager
 
-## Updates and removal
+The CLI includes GitHub CLI (`gh`) for release access. Run:
 
-Standalone bundles must be updated from a new verified bundle unless the application provides a configured update remote. With an established remote, `flatpak update` checks for updates. Remove a user-installed application with `flatpak uninstall --user <application-id>`.
+```sh
+flatpak run io.github.arran4.PullPackager help
+```
 
-A future signed remote will provide a .flatpakrepo file and installation instructions; there is no remote URL to register yet.
+To access a project directory, grant access explicitly (for example, from its root):
 
-## Support
+```sh
+flatpak run --filesystem="$PWD" io.github.arran4.PullPackager help
+```
 
-See [Flatpak documentation](https://docs.flatpak.org/en/latest/using-flatpak.html) for installation and remote management. Report application issues upstream.
+To authenticate independently inside the sandbox, use `flatpak run --command=gh io.github.arran4.PullPackager auth login`. Network access is enabled; full host filesystem access is not granted by default. Prefer the native package for host automation.
 
-## Maintainers
+## Update and remove
 
-[Pull Packager](https://arran4.github.io/pull-packager/) can retrieve existing upstream bundles and verify imports into a disposable OSTree repository. Persistent signed OSTree hosting is separate; large bundles and repository objects should not be committed to the Git branch.
+Use `flatpak update` for packages installed from a configured remote. Remove with `flatpak uninstall --user <application-id>`. Standalone bundles without a remote require a fresh verified bundle.
+
+## Build and maintain the catalogue
+
+The application manifests in `manifests/` pin release archives and SHA-256 checksums. The native `aetherpak.yaml` catalogue selects applications and architectures. The workflow runs the Pull Packager installation smoke test and delegates build planning, bundle import, OCI publication and Pages deployment to AetherPak. AetherPak publishes OCI images to GHCR and the small catalogue, installation descriptors and signatures to GitHub Pages. Application binaries are not committed to Git or hosted on Pages.
+
+For public publication:
+
+1. Make the repository public and select GitHub Actions as the Pages source.
+2. Create a dedicated OpenPGP signing key; configure `AETHERPAK_GPG_PRIVATE_KEY` and (if applicable) `AETHERPAK_GPG_PRIVATE_KEY_PASSPHRASE` as repository Actions secrets (the called reusable workflow accepts named secrets). Restrict the `github-pages` deployment environment to the default branch.
+3. Set `AETHERPAK_ENABLED=true` to allow publishing verified bundles to GHCR. Make the resulting GHCR package public in its package settings. Verify anonymous access.
+4. Dispatch the workflow to deploy or refresh the signed catalogue. Verify installation and updates using a client that supports OCI signatures.
+
+Publication is gated by `AETHERPAK_ENABLED` and the default branch. Pull request validation uses AetherPak dry-run mode without registry or Pages writes. The reusable workflow builds again after smoke verification; it does not promote the smoke test's exact bundle. Use [AetherPak documentation](https://aetherpak.org/actions/) for registry and catalogue management. Report application bugs in the corresponding upstream project.
