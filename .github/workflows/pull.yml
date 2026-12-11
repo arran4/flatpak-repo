@@ -1,25 +1,42 @@
-name: Pull package files
+name: Pull flatpak package files
 on:
   workflow_dispatch:
   schedule:
-    - cron: '0 19 * * *' # 05:00 AEST / 06:00 AEDT
+    - cron: '0 19 * * *'
 permissions:
   contents: read
+concurrency:
+  group: pull-packager
+  cancel-in-progress: false
 jobs:
   pull:
     if: ${{ !github.event.repository.private && (github.event_name == 'workflow_dispatch' || vars.PULL_PACKAGER_ENABLED == 'true') }}
     runs-on: ubuntu-latest
+    outputs:
+      present: ${{ steps.candidate.outputs.present }}
     steps:
-      - uses: actions/checkout@v4
-      - uses: arran4/pull-packager@v0.0.2
+      - uses: actions/checkout@v7
         with:
-          version: v0.0.2
+          persist-credentials: false
+      - uses: arran4/pull-packager@v0.0.3
+        with:
+          version: v0.0.3
           mode: pull
           publish-mode: stage
           target: flatpak
-          output: candidate
+      - id: candidate
+        run: |
+          if [[ -n "$(find candidate -type f -print -quit)" ]]; then
+            echo "present=true" >> "$GITHUB_OUTPUT"
+          fi
       - uses: actions/upload-artifact@v4
+        if: steps.candidate.outputs.present == 'true'
         with:
           name: candidate
           path: candidate/
-          if-no-files-found: ignore
+  verify:
+    needs: pull
+    if: needs.pull.outputs.present == 'true'
+    uses: ./.github/workflows/verify.yml
+    with:
+      candidate: true
