@@ -2,10 +2,10 @@ name: Build and publish Flatpak catalogue
 on:
   push:
     branches: [main]
-    paths: ['aetherpak.yaml', 'manifests/**', 'scripts/build-pilot.sh', '.github/workflows/aetherpak.yml']
+    paths: ['aetherpak.yaml', 'manifests/**', 'scripts/build-pilot.sh', 'scripts/verify-public.sh', '.github/workflows/aetherpak.yml']
   pull_request:
     branches: [main]
-    paths: ['aetherpak.yaml', 'manifests/**', 'scripts/build-pilot.sh', '.github/workflows/aetherpak.yml']
+    paths: ['aetherpak.yaml', 'manifests/**', 'scripts/build-pilot.sh', 'scripts/verify-public.sh', '.github/workflows/aetherpak.yml']
   workflow_dispatch:
 permissions:
   contents: read
@@ -83,3 +83,19 @@ jobs:
     secrets:
       gpg-private-key: ${{ secrets.AETHERPAK_GPG_PRIVATE_KEY }}
       gpg-private-key-passphrase: ${{ secrets.AETHERPAK_GPG_PRIVATE_KEY_PASSPHRASE }}
+  verify-public:
+    needs: publish
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - name: Verify published catalogue using a clean current Flatpak client
+        run: |
+          docker run --rm --privileged -v "$PWD:/src:ro" fedora:latest bash -ec '
+            dnf -y install flatpak ostree dbus-daemon curl python3 gnupg2
+            dbus-run-session -- bash /src/scripts/verify-public.sh
+          '
