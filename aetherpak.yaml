@@ -1,17 +1,14 @@
 {
-  "remote_name": "arran4-flatpak",
-  "repo_title": "Arran's Flatpak applications",
-  "repo_homepage": "https://arran4.github.io/flatpak-repo/",
   "apps": [
     {
-      "id": "io.github.arran4.PullPackager",
-      "branch": "master",
-      "manifest": "manifests/io.github.arran4.PullPackager.json",
-      "runtime": "org.freedesktop.Platform//25.08",
       "arches": [
         "x86_64"
       ],
-      "run-linter": false
+      "branch": "master",
+      "id": "io.github.arran4.PullPackager",
+      "manifest": "manifests/io.github.arran4.PullPackager.json",
+      "run-linter": false,
+      "runtime": "org.freedesktop.Platform//25.08"
     },
     {
       "id": "com.arran4.flutter.googledatastoreui.flutter_google_datastore",
@@ -22,5 +19,8 @@
         "x86_64"
       ]
     }
-  ]
+  ],
+  "remote_name": "arran4-flatpak",
+  "repo_homepage": "https://arran4.github.io/flatpak-repo/",
+  "repo_title": "Arran's Flatpak applications"
 }
