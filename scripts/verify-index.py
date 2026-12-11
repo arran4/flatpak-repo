@@ -46,7 +46,7 @@ def main():
                 try:
                     sig = get("sigs/" + package["Name"] + "@" + digest.replace(":", "=", 1) + "/signature-1")
                     verified = gpg(home, "--status-fd", "2", "--decrypt", input=sig, capture_output=True)
-                    assert any(line.startswith("[GNUPG:] VALIDSIG " + FINGERPRINT + " ") for line in verified.stderr.decode().splitlines()), "Missing valid signature from pinned key"
+                    assert any(line.startswith(b"[GNUPG:] VALIDSIG " + FINGERPRINT.encode("ascii") + b" ") for line in verified.stderr.splitlines()), "Missing valid signature from pinned key"
                     payload = json.loads(verified.stdout)
                     print("Verified signature payload:", json.dumps(payload), flush=True)
                     critical = payload["critical"]
