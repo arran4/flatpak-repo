@@ -1,0 +1,55 @@
+{
+  "app-id": "com.arran4.flutter.googledatastoreui.flutter_google_datastore",
+  "runtime": "org.gnome.Platform",
+  "runtime-version": "50",
+  "sdk": "org.gnome.Sdk",
+  "command": "flutter_google_datastore",
+  "finish-args": [
+    "--share=ipc",
+    "--share=network",
+    "--socket=wayland",
+    "--socket=fallback-x11",
+    "--device=dri"
+  ],
+  "modules": [
+    {
+      "name": "flutter_google_datastore",
+      "buildsystem": "simple",
+      "build-commands": [
+        "install -d /app/lib/flutter_google_datastore /app/bin",
+        "cp -a release/./. /app/lib/flutter_google_datastore/",
+        "chmod 755 /app/lib/flutter_google_datastore/flutter_google_datastore",
+        "install -Dm755 launch.sh /app/bin/flutter_google_datastore",
+        "install -Dm644 com.arran4.flutter.googledatastoreui.flutter_google_datastore.desktop /app/share/applications/com.arran4.flutter.googledatastoreui.flutter_google_datastore.desktop",
+        "install -Dm644 com.arran4.flutter.googledatastoreui.flutter_google_datastore.metainfo.xml /app/share/metainfo/com.arran4.flutter.googledatastoreui.flutter_google_datastore.metainfo.xml",
+        "install -Dm644 release/data/flutter_assets/assets/logo.png /app/share/icons/hicolor/512x512/apps/com.arran4.flutter.googledatastoreui.flutter_google_datastore.png"
+      ],
+      "sources": [
+        {
+          "type": "archive",
+          "url": "https://github.com/arran4/flutter_google_datastore/releases/download/v0.1.49/flutter_google_datastore-0.1.49-linux.zip",
+          "sha256": "b8f70f9b9d64feb4a3b147a690de489da48c5f48010174884649af2459171efc",
+          "strip-components": 0,
+          "dest": "release"
+        },
+        {
+          "type": "script",
+          "dest-filename": "launch.sh",
+          "commands": [
+            "exec /app/lib/flutter_google_datastore/flutter_google_datastore \"$@\""
+          ]
+        },
+        {
+          "type": "inline",
+          "dest-filename": "com.arran4.flutter.googledatastoreui.flutter_google_datastore.desktop",
+          "contents": "[Desktop Entry]\nType=Application\nName=Flutter Google Datastore\nComment=Browse and edit Google Cloud Datastore\nExec=flutter_google_datastore\nIcon=com.arran4.flutter.googledatastoreui.flutter_google_datastore\nTerminal=false\nCategories=Development;Utility;\n"
+        },
+        {
+          "type": "inline",
+          "dest-filename": "com.arran4.flutter.googledatastoreui.flutter_google_datastore.metainfo.xml",
+          "contents": "<component type=\"desktop-application\"><id>com.arran4.flutter.googledatastoreui.flutter_google_datastore</id><name>Flutter Google Datastore</name><summary>Browse and edit Google Cloud Datastore</summary><metadata_license>CC0-1.0</metadata_license><project_license>AGPL-3.0-only</project_license><description><p>Explore entities, namespaces and kinds in a Google Cloud Datastore or local emulator.</p></description><launchable type=\"desktop-id\">com.arran4.flutter.googledatastoreui.flutter_google_datastore.desktop</launchable><url type=\"homepage\">https://github.com/arran4/flutter_google_datastore</url><releases><release version=\"0.1.49\" date=\"2026-12-02\" /></releases><content_rating type=\"oars-1.1\" /></component>"
+        }
+      ]
+    }
+  ]
+}
