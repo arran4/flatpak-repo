@@ -1,6 +1,9 @@
 name: Pull Flatpak package definitions
 on:
   workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/pull.yml', '.pull-packaging.txtar']
   pull_request:
     branches: [main]
     paths: ['.github/workflows/pull.yml', '.pull-packaging.txtar', 'aetherpak.yaml', 'flatpak/apps/**']
