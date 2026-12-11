@@ -4,7 +4,7 @@
 set -euo pipefail
 flatpak remote-add --system --if-not-exists flathub https://dl.flathub.org/repo/flathub.flatpakrepo
 aetherpak plan --config aetherpak.yaml --force all --output json > plan.json
-jq -e '."matrix-manifest" | type == "array" and length > 0' plan.json
+jq -e --slurpfile catalogue aetherpak.yaml '(."matrix-manifest" | type == "array" and length == ($catalogue[0].apps | length)) and (."matrix-bundle" | length == 0)' plan.json
 jq -r '."matrix-manifest"[] | [."app-id", .arch, .branch, .manifest, (."run-linter"|tostring)] | @tsv' plan.json > builds.tsv
 while IFS=$'\t' read -r id arch branch manifest lint; do
   test "$arch" = x86_64
