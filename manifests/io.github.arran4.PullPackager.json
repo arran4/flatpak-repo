@@ -18,26 +18,17 @@
       "sources": [
         {
           "type": "archive",
-          "url": "https://github.com/arran4/pull-packager/releases/download/v0.0.9/pull-packager_0.0.9_linux_amd64.tar.gz",
-          "sha256": "eee465558699663638bbe6f5525c9348544817307a302695fb1d25f8c8339e78",
+          "url": "https://github.com/arran4/pull-packager/releases/download/v0.0.11/pull-packager_0.0.11_linux_amd64.tar.gz",
+          "sha256": "0a804adbd933169ed4ced4e34ee621608a6658704aa771e0de85136be59042cf",
           "strip-components": 0,
           "only-arches": [
             "x86_64"
           ]
         },
         {
-          "type": "archive",
-          "url": "https://github.com/arran4/pull-packager/releases/download/v0.0.9/pull-packager_0.0.9_linux_arm64.tar.gz",
-          "sha256": "6ef0ca68b121a65664f123568dd7b874c0abe6d2b0036d85350dc2fac5e03b14",
-          "strip-components": 0,
-          "only-arches": [
-            "aarch64"
-          ]
-        },
-        {
           "type": "inline",
           "dest-filename": "io.github.arran4.PullPackager.metainfo.xml",
-          "contents": "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<component type=\"console-application\">\n  <id>io.github.arran4.PullPackager</id>\n  <name>Pull Packager</name>\n  <summary>Distribute release package definitions to package repositories</summary>\n  <metadata_license>CC0-1.0</metadata_license>\n  <project_license>AGPL-3.0-only</project_license>\n  <description><p>Generate package definitions from existing release assets and retrieve them into independent distribution repositories.</p></description>\n  <url type=\"homepage\">https://arran4.github.io/pull-packager/</url>\n  <provides><binary>pull-packager</binary></provides>\n  <releases><release version=\"0.0.9\" date=\"2026-12-11\"/></releases>\n  <content_rating type=\"oars-1.1\"/>\n</component>\n"
+          "contents": "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<component type=\"console-application\">\n  <id>io.github.arran4.PullPackager</id>\n  <name>Pull Packager</name>\n  <summary>Distribute release package definitions to package repositories</summary>\n  <metadata_license>CC0-1.0</metadata_license>\n  <project_license>AGPL-3.0-only</project_license>\n  <description><p>Generate package definitions from existing release assets and retrieve them into independent distribution repositories.</p></description>\n  <url type=\"homepage\">https://arran4.github.io/pull-packager/</url>\n  <provides><binary>pull-packager</binary></provides>\n  <releases><release version=\"0.0.11\" date=\"2026-12-11\"/></releases>\n  <content_rating type=\"oars-1.1\"/>\n</component>\n"
         }
       ]
     },
@@ -55,15 +46,6 @@
           "strip-components": 1,
           "only-arches": [
             "x86_64"
-          ]
-        },
-        {
-          "type": "archive",
-          "url": "https://github.com/cli/cli/releases/download/v2.107.0/gh_2.107.0_linux_arm64.tar.gz",
-          "sha256": "2aa49071b5cc4665ae6f3af7d513f874fa9a648daf0aa4107f0630444ffbca1f",
-          "strip-components": 1,
-          "only-arches": [
-            "aarch64"
           ]
         }
       ]
