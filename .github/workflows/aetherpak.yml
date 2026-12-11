@@ -95,8 +95,8 @@ jobs:
           persist-credentials: false
       - name: Inspect public index and signatures
         run: python3 scripts/verify-index.py
-        continue-on-error: true
       - name: Verify published catalogue using a clean current Flatpak client
+        if: ${{ !cancelled() }}
         run: |
           docker run --rm --privileged -v "$PWD:/src:ro" fedora:latest bash -ec '
             dnf -y install flatpak ostree dbus-daemon curl python3 gnupg2
