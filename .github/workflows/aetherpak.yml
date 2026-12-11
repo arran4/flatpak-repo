@@ -76,7 +76,7 @@ jobs:
     with:
       config: aetherpak.yaml
       workflow-path: .github/workflows/aetherpak.yml
-      force-all: ${{ github.event_name == 'workflow_dispatch' }}
+      force-all: true
       pages-url: https://arran4.github.io/flatpak-repo
       deploy: true
       signing: gpg
