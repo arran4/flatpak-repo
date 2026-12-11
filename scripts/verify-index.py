@@ -63,8 +63,10 @@ def main():
                     xml = image["Labels"].get("org.freedesktop.appstream.appdata", "")
                     print("AppStream XML:", xml[:5000], flush=True)
                     assert xml, "Missing OCI AppStream label"
-                    versions = [e.attrib["version"] for e in ET.fromstring(xml).iter("release") if e.attrib.get("version")]
-                    assert versions, "No release versions in OCI label"
+                    releases = [e for e in ET.fromstring(xml).iter("release") if e.attrib.get("version")]
+                    assert releases, "No release versions in OCI label"
+                    assert all(e.attrib.get("timestamp") or e.attrib.get("date") for e in releases), "AppStream release is missing date or timestamp"
+                    versions = [e.attrib["version"] for e in releases]
                     print("Release versions:", versions, flush=True)
                     if ref in expected and expected[ref].get("manifest"):
                         manifest = json.loads(Path(expected[ref]["manifest"]).read_text())
