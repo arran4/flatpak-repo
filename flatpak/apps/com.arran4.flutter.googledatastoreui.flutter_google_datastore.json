@@ -1,0 +1,12 @@
+{
+  "repository": "arran4/flutter_google_datastore",
+  "app": {
+    "id": "com.arran4.flutter.googledatastoreui.flutter_google_datastore",
+    "branch": "stable",
+    "manifest": "manifests/com.arran4.flutter.googledatastoreui.flutter_google_datastore.json",
+    "runtime": "org.gnome.Platform//50",
+    "arches": [
+      "x86_64"
+    ]
+  }
+}
