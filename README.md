@@ -1,6 +1,6 @@
 # flatpak-repo
 
-**Bootstrap only — unverified; no scheduled CI or publication enabled.**
+**Bootstrap only — unverified; scheduled CI gated; no publication enabled.**
 
 Flatpak bundle intake for a future signed OSTree remote. Producers may upload native .flatpak bundles directly to their releases; the receiver downloads them into bundles/. Do not commit large bundles or OSTree objects to main. Build/import, sign, publish and retain the OSTree repository separately. GitHub Releases alone are not an update-capable Flatpak remote.
 
@@ -10,4 +10,4 @@ The manual Pull workflow uses [Pull Packager](https://github.com/arran4/pull-pac
 
 ## Verification
 
-Manual Verify workflow is a starter; native end-to-end verification and publication are tracked in Issues. No automatic jobs while private.
+Manual Verify workflow is a starter; native end-to-end verification and publication are tracked in Issues. The pull job is gated while private. Once public and verified, set repository Actions variable PULL_PACKAGER_ENABLED=true to activate daily 19:00 UTC (05:00 AEST / 06:00 AEDT) pulls. Manual verification remains available.

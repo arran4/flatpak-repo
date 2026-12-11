@@ -1,4 +1,5 @@
 Trusted source repositories. Add one owner/repo per line.
+Documentation: https://github.com/arran4/pull-packager#readme
 -- sources.txt --
 # arran4/gocdm
 # arran4/flutter_google_datastore
