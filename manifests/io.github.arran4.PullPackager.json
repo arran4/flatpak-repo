@@ -18,8 +18,8 @@
       "sources": [
         {
           "type": "archive",
-          "url": "https://github.com/arran4/pull-packager/releases/download/v0.0.11/pull-packager_0.0.11_linux_amd64.tar.gz",
-          "sha256": "0a804adbd933169ed4ced4e34ee621608a6658704aa771e0de85136be59042cf",
+          "url": "https://github.com/arran4/pull-packager/releases/download/v0.0.14/pull-packager_0.0.14_linux_amd64.tar.gz",
+          "sha256": "3cdf5e6254dd7bdf4c663ff36998009836bf03d8229608ee8f9a9918abe20ec0",
           "strip-components": 0,
           "only-arches": [
             "x86_64"
@@ -28,7 +28,7 @@
         {
           "type": "inline",
           "dest-filename": "io.github.arran4.PullPackager.metainfo.xml",
-          "contents": "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<component type=\"console-application\">\n  <id>io.github.arran4.PullPackager</id>\n  <name>Pull Packager</name>\n  <summary>Distribute release package definitions to package repositories</summary>\n  <metadata_license>CC0-1.0</metadata_license>\n  <project_license>AGPL-3.0-only</project_license>\n  <description><p>Generate package definitions from existing release assets and retrieve them into independent distribution repositories.</p></description>\n  <url type=\"homepage\">https://arran4.github.io/pull-packager/</url>\n  <provides><binary>pull-packager</binary></provides>\n  <releases><release version=\"0.0.11\" date=\"2026-12-11\"/></releases>\n  <content_rating type=\"oars-1.1\"/>\n</component>\n"
+          "contents": "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<component type=\"console-application\">\n  <id>io.github.arran4.PullPackager</id>\n  <name>Pull Packager</name>\n  <summary>Distribute release package definitions to package repositories</summary>\n  <metadata_license>CC0-1.0</metadata_license>\n  <project_license>AGPL-3.0-only</project_license>\n  <description><p>Generate package definitions from existing release assets and retrieve them into independent distribution repositories.</p></description>\n  <url type=\"homepage\">https://arran4.github.io/pull-packager/</url>\n  <provides><binary>pull-packager</binary></provides>\n  <releases><release version=\"0.0.14\" date=\"2026-12-11\"/></releases>\n  <content_rating type=\"oars-1.1\"/>\n</component>\n"
         }
       ]
     },
