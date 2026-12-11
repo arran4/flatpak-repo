@@ -88,6 +88,23 @@ For an actual upgrade test, retain the installations until the next version is p
 
 ## Troubleshooting
 
+### Gentoo: OCI import requires OSTree archive support
+
+If the image downloads but installation fails with `This version of ostree is not compiled with libarchive support`, enable `dev-util/ostree[archive]`. Having app-arch/libarchive installed is insufficient. On Gentoo with gentoolkit installed:
+
+```sh
+emerge -pv dev-util/ostree
+sudo euse -E -p dev-util/ostree archive
+sudo emerge -av --oneshot dev-util/ostree
+```
+
+Retry the two installation commands after the rebuild. No remote reconfiguration or signature bypass is needed.
+
+### Missing versions
+
+Refresh the remote AppStream cache with `flatpak update --user --appstream arran4-flatpak`, then rerun `flatpak remote-ls --user --columns=application,version,branch arran4-flatpak`. Version display comes from AppStream release metadata, not the ref branch. If still empty, check whether the OCI index preserves the `org.freedesktop.appstream.appdata` label and whether it contains a release version. Both published apps must have nonempty versions before catalogue acceptance.
+
+
 - A 401/403 during actual installation may mean that GHCR package visibility is private. Check the package's public visibility and Flatpak OCI authenticator availability. A successful website deployment alone does not prove public registry access.
 - A missing runtime should be resolved through Flathub. Do not bypass signature checks to install.
 - If the descriptor does not set signature verification or the key fingerprint differs, stop and investigate rather than importing another key blindly.
