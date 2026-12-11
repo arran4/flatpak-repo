@@ -19,16 +19,18 @@ from pathlib import Path
 c = configparser.ConfigParser(interpolation=None)
 assert c.read(Path(os.environ["XDG_DATA_HOME"]) / "flatpak/repo/config")
 r = c['remote "arran4-test"']
-assert r.getboolean("gpg-verify"), "signature verification disabled"
+keyring = Path(os.environ["XDG_DATA_HOME"]) / "flatpak/repo/arran4-test.trustedkeys.gpg"
+assert keyring.is_file() and keyring.stat().st_size, "missing OCI trusted keyring"
 assert r["xa.signature-lookaside"].rstrip("/") == "https://arran4.github.io/flatpak-repo/sigs"
 PY
+gpg --batch --with-colons --show-keys "$XDG_DATA_HOME/flatpak/repo/$remote.trustedkeys.gpg" | grep -F 'fpr:::::::::8DEAA620CE2A35D7A60A97FCA9FACDE4DA975CD0:'
 flatpak remote-add --user --if-not-exists flathub https://dl.flathub.org/repo/flathub.flatpakrepo
 flatpak update --user --appstream "$remote"
 flatpak remote-ls --user --app --columns=application,version,branch "$remote"
 # Run both installs even if metadata is missing; report both classes of failure.
 failed=0
 while read -r id branch; do
-  if ! flatpak install --user --noninteractive "$remote" "$id//$branch"; then
+  if ! flatpak install -v --user --noninteractive "$remote" "$id//$branch"; then
     failed=1
     continue
   fi
