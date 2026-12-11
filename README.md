@@ -1,13 +1,31 @@
-# flatpak-repo
+# Arran's Flatpak applications
 
-**Candidate verification only; native publication not enabled.**
+Flatpak distribution for desktop applications developed by Arran Ubels. Intended for general use on Linux and personal development environments.
 
-Flatpak bundle intake for a future signed OSTree remote. Producers may upload native .flatpak bundles directly to their releases; the receiver downloads them into bundles/. Do not commit large bundles or OSTree objects to main. Build/import, sign, publish and retain the OSTree repository separately. GitHub Releases alone are not an update-capable Flatpak remote.
+## Availability
 
-## Synchronisation
+A public, signed Flatpak remote is not yet available. No application bundles have been published through this repository. Check the individual [application repositories](https://arran4.github.io/) for alternative installation methods.
 
-The manual Pull workflow uses [Pull Packager](https://github.com/arran4/pull-packager) once public and accessible. Edit `.pull-packaging.txtar` to list trusted producer repositories. The workflow stages files and uploads a candidate artifact, without committing or publishing. Review the candidate before enabling a permanent publishing pipeline. No changes to source repositories are needed until explicitly approved.
+## Install a standalone bundle
 
-## Verification
+Install [Flatpak](https://flatpak.org/setup/) for your distribution. When an upstream application provides a .flatpak bundle, download it from its release page, verify its authenticity and checksum, then install:
 
-Manual verification and package changes on main or PRs run the native validation workflow. The pull workflow stages and verifies candidates using a read-only token. Flatpak imports each bundle into a disposable OSTree repository. Signing and hosting a persistent remote are separate. Scheduled jobs are gated while private and until PULL_PACKAGER_ENABLED=true. No publication is enabled.
+```sh
+flatpak install --user ./application.flatpak
+```
+
+Required runtimes may need to be available from a trusted configured remote. Find installed application IDs with `flatpak list --app` and launch with `flatpak run <application-id>`.
+
+## Updates and removal
+
+Standalone bundles must be updated from a new verified bundle unless the application provides a configured update remote. With an established remote, `flatpak update` checks for updates. Remove a user-installed application with `flatpak uninstall --user <application-id>`.
+
+A future signed remote will provide a .flatpakrepo file and installation instructions; there is no remote URL to register yet.
+
+## Support
+
+See [Flatpak documentation](https://docs.flatpak.org/en/latest/using-flatpak.html) for installation and remote management. Report application issues upstream.
+
+## Maintainers
+
+[Pull Packager](https://arran4.github.io/pull-packager/) can retrieve existing upstream bundles and verify imports into a disposable OSTree repository. Persistent signed OSTree hosting is separate; large bundles and repository objects should not be committed to the Git branch.
