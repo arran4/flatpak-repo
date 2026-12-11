@@ -1,0 +1,15 @@
+name: Verify package files (starter)
+on: workflow_dispatch
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Check repository layout
+        run: test -d bundles && test -f .pull-packaging.txtar
+      - name: List candidate package files
+        run: find bundles -type f -print
+      - name: Native verification pending
+        run: echo 'See repository issue for native installation and publishing acceptance criteria.'
