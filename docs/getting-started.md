@@ -92,7 +92,6 @@ If replacing an invalid or empty secret, run the same commands again to overwrit
 ## 5. Publish and verify
 
 ```bash
-gh variable set AETHERPAK_ENABLED --body true --repo arran4/flatpak-repo
 gh workflow run aetherpak.yml --repo arran4/flatpak-repo --ref main
 gh run list --repo arran4/flatpak-repo --workflow aetherpak.yml
 ```
@@ -105,7 +104,7 @@ read -r run_id
 gh run watch "$run_id" --repo arran4/flatpak-repo --exit-status
 ```
 
-For failed jobs, inspect `gh run view "$run_id" --repo arran4/flatpak-repo --log-failed`. The `signing-preflight` job imports the key into an isolated temporary GPG home, signs a test file using the configured passphrase and verifies the signature. Its success confirms both secrets work together; it does not by itself establish that the registry or Pages publication succeeded. The earlier error `signing=gpg but gpg-private-key is empty` means a missing or empty secret; re-export and overwrite the secret, then dispatch a fresh run. An incorrect passphrase or expired key also fails the preflight. You do not need to recreate the AETHERPAK_ENABLED variable on every run. Confirm that the OCI publication and site deployment jobs both succeed. If GHCR creates a private package, change its visibility to public in package settings and rerun. The [catalogue](https://arran4.github.io/flatpak-repo/) should provide the repository descriptor and install links. Verify anonymous registry access and install and update with a Flatpak client supporting OCI signature verification; never disable verification to work around a signing failure.
+For failed jobs, inspect `gh run view "$run_id" --repo arran4/flatpak-repo --log-failed`. The `signing-preflight` job imports the key into an isolated temporary GPG home, signs a test file using the configured passphrase and verifies the signature. Its success confirms both secrets work together; it does not by itself establish that the registry or Pages publication succeeded. The earlier error `signing=gpg but gpg-private-key is empty` means a missing or empty secret; re-export and overwrite the secret, then dispatch a fresh run. An incorrect passphrase or expired key also fails the preflight. Confirm that the OCI publication and site deployment jobs both succeed. If GHCR creates a private package, change its visibility to public in package settings and rerun. The [catalogue](https://arran4.github.io/flatpak-repo/) should provide the repository descriptor and install links. Verify anonymous registry access and install and update with a Flatpak client supporting OCI signature verification; never disable verification to work around a signing failure.
 
 For the exact client installation commands, signature configuration checks and two-version upgrade procedure, follow [Testing the published repository](testing.md).
 
