@@ -40,7 +40,8 @@ p = Path(os.environ.get("XDG_DATA_HOME", str(Path.home() / ".local/share"))) / "
 c = configparser.ConfigParser(interpolation=None)
 assert c.read(p), "Flatpak repo config not found"
 r = c['remote "arran4-test"']
-assert r.getboolean("gpg-verify"), "Signature verification disabled"
+keyring = p.parent / "arran4-test.trustedkeys.gpg"
+assert keyring.is_file() and keyring.stat().st_size, "Missing OCI trusted keyring"
 assert r["xa.signature-lookaside"].rstrip("/") == "https://arran4.github.io/flatpak-repo/sigs"
 print("OCI signature configuration verified")
 PY
@@ -86,7 +87,16 @@ flatpak remote-delete --user "$remote"
 
 For an actual upgrade test, retain the installations until the next version is published. Do not remove shared Flathub runtimes.
 
+## Post-deployment CI
+
+The publication workflow runs `scripts/verify-index.py` against the public Pages descriptor, pinned public key, index, lookaside signature payloads, and release metadata. It then uses a clean Fedora Flatpak client with no registry credentials to install all configured x86_64 applications and check their displayed versions. Both checks must pass. The `check-public.yml` workflow can repeat metadata diagnostics without publishing. A successful preflight or registry upload alone does not establish client verification.
+
 ## Troubleshooting
+
+### No valid signatures
+
+Do not disable verification. Compare the failed manifest digest with the current public index. If a new publication replaced the old digest, refresh the remote with `flatpak update --user --appstream arran4-flatpak` and retry. If neither application is installed and the remote still points to stale data, delete and recreate that user remote from the signed descriptor. If the failure persists, use `flatpak -v install --user arran4-flatpak APP_ID` and check the signature diagnostics. A signature file must be accessible and signed by the pinned key, and bind the exact OCI manifest digest and registry identity.
+
 
 ### Gentoo: OCI import requires OSTree archive support
 
