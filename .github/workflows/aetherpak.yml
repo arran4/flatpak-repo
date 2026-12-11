@@ -2,10 +2,10 @@ name: Build and publish Flatpak catalogue
 on:
   push:
     branches: [main]
-    paths: ['manifests/**', 'scripts/build-pilot.sh', '.github/workflows/aetherpak.yml']
+    paths: ['aetherpak.yaml', 'manifests/**', 'scripts/build-pilot.sh', '.github/workflows/aetherpak.yml']
   pull_request:
     branches: [main]
-    paths: ['manifests/**', 'scripts/build-pilot.sh', '.github/workflows/aetherpak.yml']
+    paths: ['aetherpak.yaml', 'manifests/**', 'scripts/build-pilot.sh', '.github/workflows/aetherpak.yml']
   workflow_dispatch:
 permissions:
   contents: read
@@ -13,7 +13,7 @@ concurrency:
   group: aetherpak-${{ github.ref }}
   cancel-in-progress: false
 jobs:
-  build:
+  smoke:
     if: ${{ !github.event.repository.private }}
     runs-on: ubuntu-latest
     timeout-minutes: 30
@@ -25,57 +25,31 @@ jobs:
           sudo apt-get update
           sudo apt-get install -y flatpak flatpak-builder dbus-daemon
       - run: dbus-run-session -- bash scripts/build-pilot.sh manifests/io.github.arran4.PullPackager.json bundles-out
-      - uses: actions/upload-artifact@v4
-        with:
-          name: verified-bundle
-          path: bundles-out/pull-packager.flatpak
-          if-no-files-found: error
+  validate:
+    needs: smoke
+    if: ${{ !github.event.repository.private && github.event_name == 'pull_request' }}
+    uses: aetherpak/actions/.github/workflows/publish.yml@v3.14.2
+    with:
+      config: aetherpak.yaml
+      workflow-path: .github/workflows/aetherpak.yml
+      dry-run: true
+      deploy: false
   publish:
-    needs: build
-    if: ${{ !github.event.repository.private && github.ref_name == github.event.repository.default_branch && vars.AETHERPAK_ENABLED == 'true' }}
-    runs-on: ubuntu-latest
+    needs: smoke
+    if: ${{ !github.event.repository.private && github.ref_name == github.event.repository.default_branch && github.event_name != 'pull_request' && vars.AETHERPAK_ENABLED == 'true' }}
     permissions:
       contents: read
       packages: write
-    environment: flatpak-publish
-    steps:
-      - uses: actions/download-artifact@v4
-        with:
-          name: verified-bundle
-          path: bundles-out
-      - uses: aetherpak/actions/publish-oci@v3.14.2
-        with:
-          bundle-path: bundles-out/pull-packager.flatpak
-          app-id: io.github.arran4.PullPackager
-          branch: master
-          signing: gpg
-          gpg-private-key: ${{ secrets.AETHERPAK_GPG_PRIVATE_KEY }}
-          gpg-private-key-passphrase: ${{ secrets.AETHERPAK_GPG_PRIVATE_KEY_PASSPHRASE }}
-      - uses: aetherpak/actions/publish-site@v3.14.2
-        with:
-          pages-url: https://arran4.github.io/flatpak-repo/
-          remote-name: arran4-flatpak
-          repo-title: Arran's Flatpak applications
-          signing: gpg
-          gpg-private-key: ${{ secrets.AETHERPAK_GPG_PRIVATE_KEY }}
-          gpg-private-key-passphrase: ${{ secrets.AETHERPAK_GPG_PRIVATE_KEY_PASSPHRASE }}
-          upload-pages-artifact: ${{ vars.AETHERPAK_PAGES_ENABLED == 'true' }}
-      - uses: actions/upload-artifact@v4
-        if: vars.AETHERPAK_PAGES_ENABLED != 'true'
-        with:
-          name: aetherpak-site
-          path: _site/
-          if-no-files-found: error
-  deploy:
-    needs: publish
-    if: vars.AETHERPAK_PAGES_ENABLED == 'true'
-    runs-on: ubuntu-latest
-    permissions:
       pages: write
       id-token: write
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
-    steps:
-      - id: deployment
-        uses: actions/deploy-pages@v5
+    uses: aetherpak/actions/.github/workflows/publish.yml@v3.14.2
+    with:
+      config: aetherpak.yaml
+      workflow-path: .github/workflows/aetherpak.yml
+      force-all: ${{ github.event_name == 'workflow_dispatch' }}
+      pages-url: https://arran4.github.io/flatpak-repo
+      deploy: ${{ vars.AETHERPAK_PAGES_ENABLED == 'true' }}
+      signing: gpg
+    secrets:
+      gpg-private-key: ${{ secrets.AETHERPAK_GPG_PRIVATE_KEY }}
+      gpg-private-key-passphrase: ${{ secrets.AETHERPAK_GPG_PRIVATE_KEY_PASSPHRASE }}
