@@ -8,7 +8,7 @@ Make the repository public. In Settings → Pages, choose GitHub Actions as the 
 
 ## 2. Create a dedicated signing key
 
-Use a new, passphrase-protected key for this repository, not your personal signing key. The commands below use Bash; run them in a local Bash shell. Generate a strong unique passphrase in Bitwarden and use it when GnuPG prompts.
+Use a new, passphrase-protected key for this repository, not your personal signing key. The commands below work in Bash and Zsh; if using another shell, start Bash first. Generate a strong unique passphrase in Bitwarden and use it when GnuPG prompts.
 
 ```bash
 export GPG_TTY="$(tty)"
@@ -19,8 +19,9 @@ gpg --list-secret-keys --keyid-format long --with-fingerprint
 Copy the full fingerprint of the newly created key (not the literal text KEY_ID). If you already have a dedicated signing key, reuse it instead of creating another.
 
 ```bash
-read -r -p 'Full signing key fingerprint: ' fingerprint
-gpg --list-secret-keys "$fingerprint"
+printf 'Full signing key fingerprint: '
+read -r fingerprint
+test -n "$fingerprint" && gpg --list-secret-keys "$fingerprint"
 ```
 
 Keep track of expiration and rotation. A new signing identity requires a migration plan for existing clients.
