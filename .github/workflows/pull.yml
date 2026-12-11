@@ -3,10 +3,10 @@ on:
   workflow_dispatch:
   push:
     branches: [main]
-    paths: ['.github/workflows/pull.yml', '.pull-packaging.txtar']
+    paths: ['.github/workflows/pull.yml', '.pull-packaging.txtar', 'scripts/verify-candidate.py', 'scripts/build-candidate.sh']
   pull_request:
     branches: [main]
-    paths: ['.github/workflows/pull.yml', '.pull-packaging.txtar', 'aetherpak.yaml', 'flatpak/apps/**']
+    paths: ['.github/workflows/pull.yml', '.pull-packaging.txtar', 'aetherpak.yaml', 'flatpak/apps/**', 'scripts/verify-candidate.py', 'scripts/build-candidate.sh']
   schedule:
     - cron: '0 19 * * *'
 permissions:
@@ -16,23 +16,11 @@ concurrency:
   cancel-in-progress: false
 jobs:
   pull:
-    if: ${{ !github.event.repository.private && github.ref_name == github.event.repository.default_branch && github.event_name != 'pull_request' }}
+    if: ${{ !github.event.repository.private && (github.ref_name == github.event.repository.default_branch || github.event_name == 'pull_request') }}
     runs-on: ubuntu-latest
-    permissions:
-      contents: write
-      pull-requests: write
-    steps:
-      - uses: actions/checkout@v7
-      - uses: arran4/pull-packager@latest
-        with:
-          mode: pull
-          publish-mode: create-pr
-          target: flatpak
-  verify-retrieval:
-    if: github.event_name == 'pull_request'
-    runs-on: ubuntu-latest
-    permissions:
-      contents: read
+    outputs:
+      changed: ${{ steps.candidate.outputs.changed }}
+      base: ${{ steps.candidate.outputs.base }}
     steps:
       - uses: actions/checkout@v7
         with:
@@ -42,10 +30,80 @@ jobs:
           mode: pull
           publish-mode: stage
           target: flatpak
-      - name: Verify self-package paths
+      - name: Validate candidate paths and detect changes
+        id: candidate
         run: |
           set -euo pipefail
-          python3 -m json.tool candidate/aetherpak.yaml >/dev/null
-          python3 -m json.tool candidate/flatpak/apps/io.github.arran4.PullPackager.json >/dev/null
-          python3 -m json.tool candidate/manifests/io.github.arran4.PullPackager.json >/dev/null
-          git diff --exit-code
+          echo "base=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
+          python3 scripts/verify-candidate.py candidate --check
+      - uses: actions/upload-artifact@v4
+        if: steps.candidate.outputs.changed == 'true'
+        with:
+          name: flatpak-candidate
+          path: candidate/
+          if-no-files-found: error
+          retention-days: 1
+  verify:
+    needs: pull
+    if: needs.pull.outputs.changed == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ needs.pull.outputs.base }}
+          persist-credentials: false
+      - uses: actions/download-artifact@v4
+        with:
+          name: flatpak-candidate
+          path: candidate
+      - name: Verify candidate and prepare isolated catalogue
+        run: python3 scripts/verify-candidate.py candidate --prepare "$RUNNER_TEMP/flatpak-verify"
+      - name: Native AetherPak build and installation
+        run: |
+          docker run --rm --privileged \
+            -v "$RUNNER_TEMP/flatpak-verify:/workspace" -w /workspace \
+            -v "$PWD/scripts/build-candidate.sh:/build-candidate.sh:ro" \
+            ghcr.io/aetherpak/cli:v0.35.0-builder bash /build-candidate.sh
+  publish:
+    needs: [pull, verify]
+    if: ${{ always() && needs.pull.result == 'success' && needs.pull.outputs.changed == 'true' && (needs.verify.result == 'success' || needs.verify.result == 'failure') && github.event_name != 'pull_request' && !github.event.repository.private && github.ref_name == github.event.repository.default_branch }}
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      pull-requests: write
+      actions: write
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ needs.pull.outputs.base }}
+      - uses: actions/download-artifact@v4
+        with:
+          name: flatpak-candidate
+          path: candidate
+      - name: Require unchanged remote base
+        env:
+          BASE: ${{ needs.pull.outputs.base }}
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$BASE"
+          test "$(git ls-remote origin "refs/heads/$GITHUB_REF_NAME" | cut -f1)" = "$BASE"
+      - uses: arran4/pull-packager@latest
+        with:
+          mode: publish
+          target: flatpak
+          publish-mode: ${{ needs.verify.result == 'success' && 'commit' || 'create-pr' }}
+          verification-result: ${{ needs.verify.result }}
+          verified-base: ${{ needs.pull.outputs.base }}
+      - name: Dispatch signed publication for committed update
+        if: needs.verify.result == 'success'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          BASE: ${{ needs.pull.outputs.base }}
+        run: |
+          set -euo pipefail
+          if [[ "$(git rev-parse HEAD)" != "$BASE" ]]; then
+            gh workflow run aetherpak.yml --ref "$GITHUB_REF_NAME"
+          fi

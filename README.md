@@ -74,6 +74,6 @@ The application manifests in `manifests/` pin release archives and SHA-256 check
 
 For public publication, follow the [Getting started guide](docs/getting-started.md) for creating a dedicated signing key, Bitwarden backup, nonempty GitHub Actions secrets, GHCR and Pages deployment, and verification.
 
-For automated updates, allow Actions to create pull requests in repository settings. The receiver downloads the latest stable Pull Packager release without enable or version variables. The daily pull opens a PR for review, and the AetherPak workflow validates the proposed configuration before publishing a merged change. Only opted-in applications from the trusted source list are considered.
+For automated updates, allow Actions to create pull requests in repository settings. The receiver downloads the latest stable Pull Packager release without enable or version variables. The daily pull stages package definitions, validates the complete candidate with the native AetherPak builder and fresh bundle installation, then commits successful changes and dispatches signed publication. Failed native validation opens a review PR instead. Unsupported architectures or bundle types require review. No change means no publication; stale candidates must be retrieved again. Only opted-in applications from the trusted source list are considered.
 
 Publishing runs automatically on catalogue changes; disable or edit the workflow to suspend publication.
