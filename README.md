@@ -44,4 +44,6 @@ For public publication:
 3. Set `AETHERPAK_ENABLED=true` to allow publishing verified bundles to GHCR. Make the resulting GHCR package public in its package settings. Verify anonymous access.
 4. Dispatch the workflow to deploy or refresh the signed catalogue. Verify installation and updates using a client that supports OCI signatures.
 
+For automated updates, wait for a released Pull Packager version supporting AetherPak metadata. Set `PULL_PACKAGER_VERSION` to that exact release and `PULL_PACKAGER_ENABLED=true`; allow Actions to create pull requests in repository settings. The daily pull opens a PR for review, and the AetherPak workflow validates the proposed configuration before publishing a merged change. Only opted-in applications from the trusted source list are considered.
+
 Publication is gated by `AETHERPAK_ENABLED` and the default branch. Pull request validation uses AetherPak dry-run mode without registry or Pages writes. The reusable workflow builds again after smoke verification; it does not promote the smoke test's exact bundle. Use [AetherPak documentation](https://aetherpak.org/actions/) for registry and catalogue management. Report application bugs in the corresponding upstream project.
