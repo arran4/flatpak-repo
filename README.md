@@ -20,57 +20,43 @@ Visit the [web catalogue](https://arran4.github.io/flatpak-repo/) or list applic
 ```sh
 flatpak remote-ls --user --app arran4-flatpak
 flatpak update --user --appstream arran4-flatpak
-flatpak search --user "Pull Packager"
-flatpak search --user "Google Datastore"
+flatpak search --user "SEARCH_TERM"
 ```
 
-Search includes all configured user remotes; use `remote-ls` to restrict the listing to Arran4. If AppStream search metadata is incomplete, install using the explicit application IDs below.
+Search includes all configured user remotes; use `remote-ls` to restrict the listing to Arran4. If AppStream search metadata is incomplete, install using a ref from `remote-ls`.
 
 ## Install applications
 
-```sh
-flatpak install --user arran4-flatpak io.github.arran4.PullPackager//master
-flatpak install --user arran4-flatpak com.arran4.flutter.googledatastoreui.flutter_google_datastore//stable
-```
-
-Run the GUI with:
+Select an application from the [web catalogue](https://arran4.github.io/flatpak-repo/) or list the current refs:
 
 ```sh
-flatpak run --user --branch=stable com.arran4.flutter.googledatastoreui.flutter_google_datastore
+flatpak remote-ls --user --app --columns=ref,version arran4-flatpak
 ```
 
-For a verified standalone bundle instead, use `flatpak install --user ./application.flatpak`. The current catalogue targets x86_64. See the [public verification workflow](https://github.com/arran4/flatpak-repo/actions/workflows/aetherpak.yml) for the current installation and metadata test status.
-
-### Pull Packager
-
-The CLI includes GitHub CLI (`gh`) for release access. Run:
+Replace APP_ID and BRANCH with the selected application's ID and branch:
 
 ```sh
-flatpak run --user --branch=master io.github.arran4.PullPackager help
+flatpak install --user arran4-flatpak APP_ID//BRANCH
+flatpak run --user --branch=BRANCH APP_ID
 ```
 
-To access a project directory, grant access explicitly (for example, from its root):
+GUI applications can also be launched from your desktop menu. For application-specific permissions, configuration and usage, consult the application's upstream documentation.
 
-```sh
-flatpak run --user --branch=master --filesystem="$PWD" io.github.arran4.PullPackager help
-```
-
-To authenticate independently inside the sandbox, use `flatpak run --user --branch=master --command=gh io.github.arran4.PullPackager auth login`. Network access is enabled; full host filesystem access is not granted by default. Prefer the native package for host automation.
+For a verified standalone bundle, use `flatpak install --user ./application.flatpak`. Check the catalogue for supported architectures and the [public verification workflow](https://github.com/arran4/flatpak-repo/actions/workflows/aetherpak.yml) for installation and metadata test status.
 
 ## Update and remove
 
-Update installed user applications with `flatpak update --user`. To remove either application, use its ID:
-
 ```sh
-flatpak uninstall --user io.github.arran4.PullPackager//master
-flatpak uninstall --user com.arran4.flutter.googledatastoreui.flutter_google_datastore//stable
+flatpak update --user
+flatpak list --user --app --columns=ref,origin
+flatpak uninstall --user APP_ID//BRANCH
 ```
 
-After removing applications from this remote, you can unregister it with `flatpak remote-delete --user arran4-flatpak`. Standalone bundles without a remote require a fresh verified bundle.
+After removing applications from this remote, unregister it with `flatpak remote-delete --user arran4-flatpak`. Standalone bundles without a remote require a fresh verified bundle.
 
 ## Build and maintain the catalogue
 
-The application manifests in `manifests/` pin release archives and SHA-256 checksums. The native `aetherpak.yaml` catalogue selects applications and architectures. The workflow runs the Pull Packager installation smoke test and delegates build planning, bundle import, OCI publication and Pages deployment to AetherPak. AetherPak publishes OCI images to GHCR and the small catalogue, installation descriptors and signatures to GitHub Pages. Application binaries are not committed to Git or hosted on Pages.
+The application manifests in `manifests/` pin release archives and SHA-256 checksums. The native `aetherpak.yaml` catalogue selects applications and architectures. The workflow delegates build planning, bundle import, OCI publication and Pages deployment to AetherPak, then verifies signatures, installs every configured x86_64 application in a clean Flatpak client, and checks displayed versions. AetherPak publishes OCI images to GHCR and the small catalogue, installation descriptors and signatures to GitHub Pages. Application binaries are not committed to Git or hosted on Pages.
 
 For public publication, follow the [Getting started guide](docs/getting-started.md) for creating a dedicated signing key, Bitwarden backup, nonempty GitHub Actions secrets, GHCR and Pages deployment, and verification.
 
