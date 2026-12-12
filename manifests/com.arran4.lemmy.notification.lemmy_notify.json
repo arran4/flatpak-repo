@@ -27,10 +27,10 @@
       "sources": [
         {
           "dest": "release",
-          "sha256": "d3fabba293231c871277d510b2d7dc691950bf9d919bbbab970f64256ff1cef6",
+          "sha256": "98b38224ffbb7c9ed73fa458855141d4a697752faf5478ac70b10d327bcbc9b6",
           "strip-components": 0,
           "type": "archive",
-          "url": "https://github.com/arran4/lemmy_notify/releases/download/v0.0.6/lemmy_notify-0.0.6+10-linux.zip"
+          "url": "https://github.com/arran4/lemmy_notify/releases/download/v0.0.7/lemmy_notify-0.0.7+24-linux.zip"
         },
         {
           "commands": [
@@ -50,7 +50,7 @@
           "type": "inline"
         },
         {
-          "contents": "\u003ccomponent type=\"desktop-application\"\u003e\n  \u003cid\u003ecom.arran4.lemmy.notification.lemmy_notify\u003c/id\u003e\n  \u003cname\u003eLemmy Notify\u003c/name\u003e\n  \u003csummary\u003eMonitor Lemmy messages and subscribed communities\u003c/summary\u003e\n  \u003cmetadata_license\u003eCC0-1.0\u003c/metadata_license\u003e\n  \u003cproject_license\u003eAGPL-3.0-only\u003c/project_license\u003e\n  \u003cdescription\u003e\n    \u003cp\u003eMonitor unread messages and new posts in your Lemmy communities from a desktop status indicator.\u003c/p\u003e\n  \u003c/description\u003e\n  \u003claunchable type=\"desktop-id\"\u003ecom.arran4.lemmy.notification.lemmy_notify.desktop\u003c/launchable\u003e\n  \u003curl type=\"homepage\"\u003ehttps://github.com/arran4/lemmy_notify\u003c/url\u003e\n  \u003creleases\u003e\n    \u003crelease version=\"0.0.6\" date=\"2026-12-12\"/\u003e\n  \u003c/releases\u003e\n  \u003ccontent_rating type=\"oars-1.1\"/\u003e\n\u003c/component\u003e\n",
+          "contents": "\u003ccomponent type=\"desktop-application\"\u003e\n  \u003cid\u003ecom.arran4.lemmy.notification.lemmy_notify\u003c/id\u003e\n  \u003cname\u003eLemmy Notify\u003c/name\u003e\n  \u003csummary\u003eMonitor Lemmy messages and subscribed communities\u003c/summary\u003e\n  \u003cmetadata_license\u003eCC0-1.0\u003c/metadata_license\u003e\n  \u003cproject_license\u003eAGPL-3.0-only\u003c/project_license\u003e\n  \u003cdescription\u003e\n    \u003cp\u003eMonitor unread messages and new posts in your Lemmy communities from a desktop status indicator.\u003c/p\u003e\n  \u003c/description\u003e\n  \u003claunchable type=\"desktop-id\"\u003ecom.arran4.lemmy.notification.lemmy_notify.desktop\u003c/launchable\u003e\n  \u003curl type=\"homepage\"\u003ehttps://github.com/arran4/lemmy_notify\u003c/url\u003e\n  \u003creleases\u003e\n    \u003crelease version=\"0.0.7\" date=\"2026-12-12\"/\u003e\n  \u003c/releases\u003e\n  \u003ccontent_rating type=\"oars-1.1\"/\u003e\n\u003c/component\u003e\n",
           "dest-filename": "com.arran4.lemmy.notification.lemmy_notify.metainfo.xml",
           "type": "inline"
         }
