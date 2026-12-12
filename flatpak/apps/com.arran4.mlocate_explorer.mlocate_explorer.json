@@ -1,0 +1,12 @@
+{
+  "repository": "arran4/mlocate_explorer",
+  "app": {
+    "id": "com.arran4.mlocate_explorer.mlocate_explorer",
+    "branch": "stable",
+    "manifest": "manifests/com.arran4.mlocate_explorer.mlocate_explorer.json",
+    "runtime": "org.gnome.Platform//50",
+    "arches": [
+      "x86_64"
+    ]
+  }
+}
