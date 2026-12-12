@@ -20,59 +20,39 @@ Visit the [web catalogue](https://arran4.github.io/flatpak-repo/) or list applic
 ```sh
 flatpak remote-ls --user --app arran4-flatpak
 flatpak update --user --appstream arran4-flatpak
-flatpak search --user "Pull Packager"
-flatpak search --user "Google Datastore"
+flatpak search --user "SEARCH_TERM"
 ```
 
-Search includes all configured user remotes; use `remote-ls` to restrict the listing to Arran4. If AppStream search metadata is incomplete, install using the explicit application IDs below.
+Search includes all configured user remotes; use `remote-ls` to restrict the listing to Arran4. If AppStream search metadata is incomplete, install using a ref from `remote-ls`.
 
 ## Install applications
 
-```sh
-flatpak install --user arran4-flatpak io.github.arran4.PullPackager//master
-flatpak install --user arran4-flatpak com.arran4.flutter.googledatastoreui.flutter_google_datastore//stable
-flatpak install --user arran4-flatpak com.arran4.mlocate_explorer.mlocate_explorer//stable
-flatpak install --user arran4-flatpak com.arran4.lemmy.notification.lemmy_notify//stable
-```
-
-Run the GUI applications with:
+Select an application from the [web catalogue](https://arran4.github.io/flatpak-repo/) or list the current refs:
 
 ```sh
-flatpak run --user --branch=stable com.arran4.flutter.googledatastoreui.flutter_google_datastore
-flatpak run --user --branch=stable com.arran4.mlocate_explorer.mlocate_explorer
-flatpak run --user --branch=stable com.arran4.lemmy.notification.lemmy_notify
+flatpak remote-ls --user --app --columns=ref,version arran4-flatpak
 ```
 
-For a verified standalone bundle instead, use `flatpak install --user ./application.flatpak`. The current catalogue targets x86_64. See the [public verification workflow](https://github.com/arran4/flatpak-repo/actions/workflows/aetherpak.yml) for the current installation and metadata test status.
-
-### Pull Packager
-
-The CLI includes GitHub CLI (`gh`) for release access. Run:
+Replace APP_ID and BRANCH with the selected application's ID and branch:
 
 ```sh
-flatpak run --user --branch=master io.github.arran4.PullPackager help
+flatpak install --user arran4-flatpak APP_ID//BRANCH
+flatpak run --user --branch=BRANCH APP_ID
 ```
 
-To access a project directory, grant access explicitly (for example, from its root):
+GUI applications can also be launched from your desktop menu. For application-specific permissions, configuration and usage, consult the application's upstream documentation.
 
-```sh
-flatpak run --user --branch=master --filesystem="$PWD" io.github.arran4.PullPackager help
-```
-
-To authenticate independently inside the sandbox, use `flatpak run --user --branch=master --command=gh io.github.arran4.PullPackager auth login`. Network access is enabled; full host filesystem access is not granted by default. Prefer the native package for host automation.
+For a verified standalone bundle, use `flatpak install --user ./application.flatpak`. Check the catalogue for supported architectures and the [public verification workflow](https://github.com/arran4/flatpak-repo/actions/workflows/aetherpak.yml) for installation and metadata test status.
 
 ## Update and remove
 
-Update installed user applications with `flatpak update --user`. To remove an application, select its ID from the commands below:
-
 ```sh
-flatpak uninstall --user io.github.arran4.PullPackager//master
-flatpak uninstall --user com.arran4.flutter.googledatastoreui.flutter_google_datastore//stable
-flatpak uninstall --user com.arran4.mlocate_explorer.mlocate_explorer//stable
-flatpak uninstall --user com.arran4.lemmy.notification.lemmy_notify//stable
+flatpak update --user
+flatpak list --user --app --columns=ref,origin
+flatpak uninstall --user APP_ID//BRANCH
 ```
 
-After removing applications from this remote, you can unregister it with `flatpak remote-delete --user arran4-flatpak`. Standalone bundles without a remote require a fresh verified bundle.
+After removing applications from this remote, unregister it with `flatpak remote-delete --user arran4-flatpak`. Standalone bundles without a remote require a fresh verified bundle.
 
 ## Build and maintain the catalogue
 
