@@ -1,0 +1,63 @@
+{
+  "app-id": "com.arran4.lemmy.notification.lemmy_notify",
+  "command": "lemmy_notify",
+  "finish-args": [
+    "--share=ipc",
+    "--share=network",
+    "--socket=wayland",
+    "--socket=fallback-x11",
+    "--device=dri",
+    "--own-name=org.kde.*",
+    "--talk-name=org.kde.StatusNotifierWatcher",
+    "--talk-name=org.freedesktop.Notifications",
+    "--talk-name=org.freedesktop.secrets"
+  ],
+  "modules": [
+    {
+      "build-commands": [
+        "set -eu\nbundle=$(find release -type f -name lemmy_notify -print)\ntest -f \"$bundle\"\nroot=$(dirname \"$bundle\")\ntest -f \"$root/lib/libflutter_linux_gtk.so\"\ntest -f \"$root/lib/libcnativeapi.so\"\ntest -f \"$root/data/icudtl.dat\"\ninstall -d /app/lib/lemmy_notify\ncp -a \"$root/.\" /app/lib/lemmy_notify/\n",
+        "chmod 755 /app/lib/lemmy_notify/lemmy_notify",
+        "install -Dm755 launch.sh /app/bin/lemmy_notify",
+        "install -Dm644 com.arran4.lemmy.notification.lemmy_notify.desktop /app/share/applications/com.arran4.lemmy.notification.lemmy_notify.desktop",
+        "install -Dm644 com.arran4.lemmy.notification.lemmy_notify.metainfo.xml /app/share/metainfo/com.arran4.lemmy.notification.lemmy_notify.metainfo.xml",
+        "python3 install-icon.py"
+      ],
+      "buildsystem": "simple",
+      "name": "lemmy_notify",
+      "sources": [
+        {
+          "dest": "release",
+          "sha256": "89644c20f59125349306cae9547163ecc6497ff49378d37bf1aeec096cb7bdb5",
+          "strip-components": 0,
+          "type": "archive",
+          "url": "https://github.com/arran4/lemmy_notify/releases/download/v0.0.5/lemmy_notify-0.0.5+4-linux.zip"
+        },
+        {
+          "commands": [
+            "exec /app/lib/lemmy_notify/lemmy_notify \"$@\""
+          ],
+          "dest-filename": "launch.sh",
+          "type": "script"
+        },
+        {
+          "contents": "import pathlib\nimport shutil\nimport struct\n\nicon = pathlib.Path(\"/app/lib/lemmy_notify/data/flutter_assets/images/tray_icon.png\")\nw, h = struct.unpack(\"\u003eII\", icon.read_bytes()[16:24])\nassert w == h and w in (64, 128, 256, 512, 1024), (w, h)\nout = pathlib.Path(\"/app/share/icons/hicolor\") / f\"{w}x{h}\" / \"apps\" / \"com.arran4.lemmy.notification.lemmy_notify.png\"\nout.parent.mkdir(parents=True, exist_ok=True)\nshutil.copyfile(icon, out)\n",
+          "dest-filename": "install-icon.py",
+          "type": "inline"
+        },
+        {
+          "contents": "[Desktop Entry]\nType=Application\nName=Lemmy Notify\nComment=Monitor Lemmy messages and posts\nExec=lemmy_notify\nIcon=com.arran4.lemmy.notification.lemmy_notify\nTerminal=false\nCategories=Network;Utility;\n",
+          "dest-filename": "com.arran4.lemmy.notification.lemmy_notify.desktop",
+          "type": "inline"
+        },
+        {
+          "contents": "\u003ccomponent type=\"desktop-application\"\u003e\n  \u003cid\u003ecom.arran4.lemmy.notification.lemmy_notify\u003c/id\u003e\n  \u003cname\u003eLemmy Notify\u003c/name\u003e\n  \u003csummary\u003eMonitor Lemmy messages and subscribed communities\u003c/summary\u003e\n  \u003cmetadata_license\u003eCC0-1.0\u003c/metadata_license\u003e\n  \u003cproject_license\u003eAGPL-3.0-only\u003c/project_license\u003e\n  \u003cdescription\u003e\n    \u003cp\u003eMonitor unread messages and new posts in your Lemmy communities from a desktop status indicator.\u003c/p\u003e\n  \u003c/description\u003e\n  \u003claunchable type=\"desktop-id\"\u003ecom.arran4.lemmy.notification.lemmy_notify.desktop\u003c/launchable\u003e\n  \u003curl type=\"homepage\"\u003ehttps://github.com/arran4/lemmy_notify\u003c/url\u003e\n  \u003creleases\u003e\n    \u003crelease version=\"0.0.5\" date=\"2026-12-12\"/\u003e\n  \u003c/releases\u003e\n  \u003ccontent_rating type=\"oars-1.1\"/\u003e\n\u003c/component\u003e\n",
+          "dest-filename": "com.arran4.lemmy.notification.lemmy_notify.metainfo.xml",
+          "type": "inline"
+        }
+      ]
+    }
+  ],
+  "runtime": "org.gnome.Platform",
+  "runtime-version": "50",
+  "sdk": "org.gnome.Sdk"
+}

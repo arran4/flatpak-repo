@@ -25,10 +25,10 @@
       "sources": [
         {
           "dest": "release",
-          "sha256": "12aa3732f3fad9bc6d095375e260b9d1e4654d912baa009d1c10a256d2d90125",
+          "sha256": "eb7db2e0967b81e81a9a078b7730cbc05636d710471186ca1639167203fe3596",
           "strip-components": 0,
           "type": "archive",
-          "url": "https://github.com/arran4/flutter_google_datastore/releases/download/v0.1.50/flutter_google_datastore-0.1.50-linux.zip"
+          "url": "https://github.com/arran4/flutter_google_datastore/releases/download/v0.1.51/flutter_google_datastore-0.1.51-linux.zip"
         },
         {
           "commands": [
@@ -43,7 +43,7 @@
           "type": "inline"
         },
         {
-          "contents": "\u003ccomponent type=\"desktop-application\"\u003e\n\u003cid\u003ecom.arran4.flutter.googledatastoreui.flutter_google_datastore\u003c/id\u003e\n\u003cname\u003eFlutter Google Datastore\u003c/name\u003e\n\u003csummary\u003eBrowse and edit Google Cloud Datastore\u003c/summary\u003e\n\u003cmetadata_license\u003eCC0-1.0\u003c/metadata_license\u003e\n\u003cproject_license\u003eAGPL-3.0-only\u003c/project_license\u003e\n\u003cdescription\u003e\n\u003cp\u003eExplore entities, namespaces and kinds in a Google Cloud Datastore or local emulator.\u003c/p\u003e\n\u003c/description\u003e\n\u003claunchable type=\"desktop-id\"\u003ecom.arran4.flutter.googledatastoreui.flutter_google_datastore.desktop\u003c/launchable\u003e\n\u003curl type=\"homepage\"\u003ehttps://github.com/arran4/flutter_google_datastore\u003c/url\u003e\n\u003creleases\u003e\n\u003crelease version=\"0.1.50\" date=\"2026-12-11\" /\u003e\n\u003c/releases\u003e\n\u003ccontent_rating type=\"oars-1.1\" /\u003e\n\u003c/component\u003e\n",
+          "contents": "\u003ccomponent type=\"desktop-application\"\u003e\n\u003cid\u003ecom.arran4.flutter.googledatastoreui.flutter_google_datastore\u003c/id\u003e\n\u003cname\u003eFlutter Google Datastore\u003c/name\u003e\n\u003csummary\u003eBrowse and edit Google Cloud Datastore\u003c/summary\u003e\n\u003cmetadata_license\u003eCC0-1.0\u003c/metadata_license\u003e\n\u003cproject_license\u003eAGPL-3.0-only\u003c/project_license\u003e\n\u003cdescription\u003e\n\u003cp\u003eExplore entities, namespaces and kinds in a Google Cloud Datastore or local emulator.\u003c/p\u003e\n\u003c/description\u003e\n\u003claunchable type=\"desktop-id\"\u003ecom.arran4.flutter.googledatastoreui.flutter_google_datastore.desktop\u003c/launchable\u003e\n\u003curl type=\"homepage\"\u003ehttps://github.com/arran4/flutter_google_datastore\u003c/url\u003e\n\u003creleases\u003e\n\u003crelease version=\"0.1.51\" date=\"2026-12-11\" /\u003e\n\u003c/releases\u003e\n\u003ccontent_rating type=\"oars-1.1\" /\u003e\n\u003c/component\u003e\n",
           "dest-filename": "com.arran4.flutter.googledatastoreui.flutter_google_datastore.metainfo.xml",
           "type": "inline"
         }

@@ -27,6 +27,15 @@
       "id": "com.arran4.mlocate_explorer.mlocate_explorer",
       "manifest": "manifests/com.arran4.mlocate_explorer.mlocate_explorer.json",
       "runtime": "org.gnome.Platform//50"
+    },
+    {
+      "arches": [
+        "x86_64"
+      ],
+      "branch": "stable",
+      "id": "com.arran4.lemmy.notification.lemmy_notify",
+      "manifest": "manifests/com.arran4.lemmy.notification.lemmy_notify.json",
+      "runtime": "org.gnome.Platform//50"
     }
   ],
   "remote_name": "arran4-flatpak",

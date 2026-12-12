@@ -1,0 +1,12 @@
+{
+  "repository": "arran4/lemmy_notify",
+  "app": {
+    "id": "com.arran4.lemmy.notification.lemmy_notify",
+    "branch": "stable",
+    "manifest": "manifests/com.arran4.lemmy.notification.lemmy_notify.json",
+    "runtime": "org.gnome.Platform//50",
+    "arches": [
+      "x86_64"
+    ]
+  }
+}
