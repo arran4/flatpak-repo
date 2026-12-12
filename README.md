@@ -31,12 +31,16 @@ Search includes all configured user remotes; use `remote-ls` to restrict the lis
 ```sh
 flatpak install --user arran4-flatpak io.github.arran4.PullPackager//master
 flatpak install --user arran4-flatpak com.arran4.flutter.googledatastoreui.flutter_google_datastore//stable
+flatpak install --user arran4-flatpak com.arran4.mlocate_explorer.mlocate_explorer//stable
+flatpak install --user arran4-flatpak com.arran4.lemmy.notification.lemmy_notify//stable
 ```
 
-Run the GUI with:
+Run the GUI applications with:
 
 ```sh
 flatpak run --user --branch=stable com.arran4.flutter.googledatastoreui.flutter_google_datastore
+flatpak run --user --branch=stable com.arran4.mlocate_explorer.mlocate_explorer
+flatpak run --user --branch=stable com.arran4.lemmy.notification.lemmy_notify
 ```
 
 For a verified standalone bundle instead, use `flatpak install --user ./application.flatpak`. The current catalogue targets x86_64. See the [public verification workflow](https://github.com/arran4/flatpak-repo/actions/workflows/aetherpak.yml) for the current installation and metadata test status.
@@ -59,18 +63,20 @@ To authenticate independently inside the sandbox, use `flatpak run --user --bran
 
 ## Update and remove
 
-Update installed user applications with `flatpak update --user`. To remove either application, use its ID:
+Update installed user applications with `flatpak update --user`. To remove an application, select its ID from the commands below:
 
 ```sh
 flatpak uninstall --user io.github.arran4.PullPackager//master
 flatpak uninstall --user com.arran4.flutter.googledatastoreui.flutter_google_datastore//stable
+flatpak uninstall --user com.arran4.mlocate_explorer.mlocate_explorer//stable
+flatpak uninstall --user com.arran4.lemmy.notification.lemmy_notify//stable
 ```
 
 After removing applications from this remote, you can unregister it with `flatpak remote-delete --user arran4-flatpak`. Standalone bundles without a remote require a fresh verified bundle.
 
 ## Build and maintain the catalogue
 
-The application manifests in `manifests/` pin release archives and SHA-256 checksums. The native `aetherpak.yaml` catalogue selects applications and architectures. The workflow runs the Pull Packager installation smoke test and delegates build planning, bundle import, OCI publication and Pages deployment to AetherPak. AetherPak publishes OCI images to GHCR and the small catalogue, installation descriptors and signatures to GitHub Pages. Application binaries are not committed to Git or hosted on Pages.
+The application manifests in `manifests/` pin release archives and SHA-256 checksums. The native `aetherpak.yaml` catalogue selects applications and architectures. The workflow delegates build planning, bundle import, OCI publication and Pages deployment to AetherPak, then verifies signatures, installs every configured x86_64 application in a clean Flatpak client, and checks displayed versions. AetherPak publishes OCI images to GHCR and the small catalogue, installation descriptors and signatures to GitHub Pages. Application binaries are not committed to Git or hosted on Pages.
 
 For public publication, follow the [Getting started guide](docs/getting-started.md) for creating a dedicated signing key, Bitwarden backup, nonempty GitHub Actions secrets, GHCR and Pages deployment, and verification.
 
