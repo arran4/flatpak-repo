@@ -112,8 +112,8 @@ For the exact client installation commands, signature configuration checks and t
 
 Keep application IDs, runtime, architecture and sandbox permissions explicit in aetherpak.yaml and manifests/. Prefer existing Linux binary releases or prebuilt Flatpak bundles. Do not automatically package every CLI or Flutter library. Pull Packager producers must opt into Flatpak. After a compatible Pull Packager release is available, configure the trusted sources in .pull-packaging.txtar, allow GitHub Actions to create PRs. Retrieval runs daily using the latest published stable Pull Packager release, without enable or version variables. To suspend retrieval, disable the workflow or remove its schedule. Verified candidates are committed automatically and the signed publication workflow is dispatched explicitly. Failed native verification opens a review PR; inspect and correct it before merging. The public verification job must still pass after publication.
 
-### GUI pilot
+### GUI application packages
 
-Flutter Google Datastore is the GUI pilot, using the existing Linux ZIP rather than rebuilding Flutter. The dedicated flutter-pilot workflow checks the release digest and ELF architecture, builds and installs the native Flatpak, launches it in an isolated Xvfb desktop, and adds the tested manifest to the catalogue. The initial pilot covers x86_64, not ARM64 or real Google Cloud authentication. Pull Packager is the intentional CLI exception. The normal AetherPak workflow publishes both catalogue entries; verify both with a native client after deployment.
+The normal Pull Packager workflow imports trusted producer metadata, verifies the candidate natively and dispatches the AetherPak publisher. The published catalogue is checked with a clean current Flatpak client, independently of application names. GUI applications must provide a complete compatible Linux bundle; application-specific startup checks belong in temporary rollout diagnostics or producer tests.
 
 See [AetherPak documentation](https://aetherpak.org/actions/) and [Pull Packager documentation](https://arran4.github.io/pull-packager/).
