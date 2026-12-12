@@ -11,10 +11,6 @@ uname -m
 
 base=https://arran4.github.io/flatpak-repo
 remote=arran4-test
-cli=io.github.arran4.PullPackager
-gui=com.arran4.flutter.googledatastoreui.flutter_google_datastore
-mlocate=com.arran4.mlocate_explorer.mlocate_explorer
-lemmy=com.arran4.lemmy.notification.lemmy_notify
 curl -fsSL "$base/arran4-flatpak.flatpakrepo" | grep -E '^(Title|Url|SignatureLookaside)='
 curl -fsSL "$base/sigs/key.asc" | gpg --show-keys --with-fingerprint
 curl -fsSL "$base/index/static" | python3 -m json.tool >/dev/null
@@ -49,55 +45,52 @@ print("OCI signature configuration verified")
 PY
 ```
 
-The current x86_64 catalogue contains Pull Packager/master, Flutter Google Datastore/stable, mlocate Explorer/stable and Lemmy Notify/stable. Check `aetherpak.yaml` for the current configured application refs. Debug extensions are not separate applications.
+Compare the returned application refs against the published catalogue and `aetherpak.yaml` for the corresponding publication commit. Debug extensions are not separate applications.
 
 ## 3. Install and run
 
+Choose an application from `flatpak remote-ls --user --app --columns=application,branch,version "$remote"`. Enter its ID and branch when prompted. Repeat for other applications as required.
+
 ```sh
+printf 'Application ID: '
+read -r app_id
+printf 'Branch: '
+read -r branch
+ref="$app_id//$branch"
+
 flatpak remote-add --user --if-not-exists flathub https://dl.flathub.org/repo/flathub.flatpakrepo
-flatpak install --user "$remote" "$cli//master"
-flatpak info --user "$cli//master"
-flatpak run --user --branch=master "$cli" help
-flatpak run --user --branch=master --command=gh "$cli" --version
-flatpak run --user --branch=master "$cli" hydrate config --kind producer
-
-flatpak install --user "$remote" "$gui//stable"
-flatpak info --user "$gui//stable"
-flatpak run --user --branch=stable "$gui"
-
-flatpak install --user "$remote" "$mlocate//stable"
-flatpak info --user "$mlocate//stable"
-flatpak run --user --branch=stable "$mlocate"
-
-flatpak install --user "$remote" "$lemmy//stable"
-flatpak info --user "$lemmy//stable"
-flatpak run --user --branch=stable "$lemmy"
+flatpak install --user "$remote" "$ref"
+flatpak info --user "$ref"
+flatpak run --user --branch="$branch" "$app_id"
 ```
 
-Expect all installations to succeed without GHCR credentials, the CLI help and configuration to print, and each GUI to open. Inspect menus, desktop launchers/icons and restart persistence. For mlocate Explorer, select an accessible test database and run a search. For Lemmy Notify, test tray and notification behavior with a disposable account or instance if available. For Datastore, inspect the file picker. Test an emulator or a disposable Cloud project only; real Google Cloud authentication is not covered by the initial GUI smoke test. Verify that the app does not need unrestricted filesystem access.
+Installation must succeed without GHCR credentials. Use the application's upstream documentation for CLI arguments and interactive functionality. For GUI applications, check the desktop launcher, icon, permissions and persistence using disposable test data where applicable. Installation alone does not establish that interactive functionality works.
 
 ## 4. Update baseline
 
 ```sh
-flatpak info --user --show-commit "$cli//master"
-flatpak info --user --show-commit "$gui//stable"
-flatpak info --user --show-commit "$mlocate//stable"
-flatpak info --user --show-commit "$lemmy//stable"
-flatpak update --user "$cli//master" "$gui//stable" "$mlocate//stable" "$lemmy//stable"
+flatpak info --user --show-commit "$ref"
+flatpak update --user "$ref"
+flatpak info --user --show-commit "$ref"
 ```
 
-Record the initial commits. A no-op update only checks the current remote; a real upgrade requires another published version with the same app ID, architecture, branch and trust identity. After a newer version is published, repeat the update, compare commits, rerun the CLI and GUI checks and confirm existing settings persist.
+Record the initial commit. A no-op update only checks the current remote; a real upgrade requires another published version with the same app ID, architecture, branch and trust identity. After a newer version is published, repeat the update, compare commits, and rerun upstream functionality checks with existing test settings.
 
 ## 5. Optional removal
 
 Only remove installations created for this test. Do not use --delete-data or --force.
 
 ```sh
-flatpak uninstall --user "$cli//master" "$gui//stable" "$mlocate//stable" "$lemmy//stable"
+flatpak uninstall --user "$ref"
+```
+
+After removing all applications installed from the test remote:
+
+```sh
 flatpak remote-delete --user "$remote"
 ```
 
-For an actual upgrade test, retain the installations until the next version is published. Do not remove shared Flathub runtimes.
+For an actual upgrade test, retain the installation until the next version is published. Do not remove shared Flathub runtimes.
 
 ## Post-deployment CI
 
@@ -107,7 +100,7 @@ The publication workflow runs `scripts/verify-index.py` against the public Pages
 
 ### No valid signatures
 
-Do not disable verification. Compare the failed manifest digest with the current public index. If a new publication replaced the old digest, refresh the remote with `flatpak update --user --appstream arran4-flatpak` and retry. If none of the applications is installed and the remote still points to stale data, delete and recreate that user remote from the signed descriptor. If the failure persists, use `flatpak -v install --user arran4-flatpak APP_ID` and check the signature diagnostics. A signature file must be accessible and signed by the pinned key, and bind the exact OCI manifest digest and registry identity.
+Do not disable verification. Compare the failed manifest digest with the current public index. If a new publication replaced the old digest, refresh the remote with `flatpak update --user --appstream arran4-flatpak` and retry. If none of the applications is installed and the remote still points to stale data, delete and recreate that user remote from the signed descriptor. If the failure persists, use `flatpak -v install --user arran4-flatpak APP_ID//BRANCH` and check the signature diagnostics. A signature file must be accessible and signed by the pinned key, and bind the exact OCI manifest digest and registry identity.
 
 
 ### Gentoo: OCI import requires OSTree archive support
@@ -130,6 +123,6 @@ Refresh the remote AppStream cache with `flatpak update --user --appstream arran
 - A 401/403 during actual installation may mean that GHCR package visibility is private. Check the package's public visibility and Flatpak OCI authenticator availability. A successful website deployment alone does not prove public registry access.
 - A missing runtime should be resolved through Flathub. Do not bypass signature checks to install.
 - If the descriptor does not set signature verification or the key fingerprint differs, stop and investigate rather than importing another key blindly.
-- Capture `flatpak --version`, `flatpak remotes --user --show-details`, the app ref and `flatpak install -v --user "$remote" "$cli//master"` output when reporting a failure. Redact credentials and personal paths as appropriate.
+- Capture `flatpak --version`, `flatpak remotes --user --show-details`, the app ref and `flatpak install -v --user "$remote" "$ref"` output when reporting a failure. Redact credentials and personal paths as appropriate.
 
 Publication workflow: [GitHub Actions](https://github.com/arran4/flatpak-repo/actions/workflows/aetherpak.yml).
