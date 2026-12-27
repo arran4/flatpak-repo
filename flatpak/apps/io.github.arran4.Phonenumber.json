@@ -1,0 +1,12 @@
+{
+  "repository": "arran4/phonenumber",
+  "app": {
+    "id": "io.github.arran4.Phonenumber",
+    "branch": "stable",
+    "manifest": "manifests/io.github.arran4.Phonenumber.json",
+    "runtime": "org.gnome.Platform//50",
+    "arches": [
+      "x86_64"
+    ]
+  }
+}

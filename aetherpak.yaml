@@ -45,6 +45,15 @@
       "id": "com.arran4.send_to_linkwarden_v3",
       "manifest": "manifests/com.arran4.send_to_linkwarden_v3.json",
       "runtime": "org.gnome.Platform//50"
+    },
+    {
+      "arches": [
+        "x86_64"
+      ],
+      "branch": "stable",
+      "id": "io.github.arran4.Phonenumber",
+      "manifest": "manifests/io.github.arran4.Phonenumber.json",
+      "runtime": "org.gnome.Platform//50"
     }
   ],
   "remote_name": "arran4-flatpak",
